@@ -31,7 +31,7 @@ gitwo_check_source
 target="$(gitwo_resolve_path "$selector")"
 branch="$(git -C "$target" branch --show-current)"
 gitwo_verify_target "$target" "$branch"
-slug="$(basename "$target")"
+slug="$(gitwo_resource_id "$target")"
 root="$GITWO_STATE/runtime/$slug"
 files=()
 append_log() {

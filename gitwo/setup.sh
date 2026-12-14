@@ -129,10 +129,10 @@ gitwo_ui_section '04  PostgreSQL / isolated workspace databases'
 # Never overwrite a pre-existing DB by default. A marker identifies OUR bootstrapped DB.
 gitwo_need pg_restore
 [[ "$rebuild_db" == no ]] || gitwo_need dropdb
-marker="$GITWO_STATE/$(basename "$target").db-ready"
-seed_marker="$GITWO_STATE/$(basename "$target").seed-status"
-bootstrap_marker="$GITWO_STATE/$(basename "$target").bootstrap-status"
-data_marker="$GITWO_STATE/$(basename "$target").data-source"
+marker="$GITWO_STATE/$(gitwo_resource_id "$target").db-ready"
+seed_marker="$GITWO_STATE/$(gitwo_resource_id "$target").seed-status"
+bootstrap_marker="$GITWO_STATE/$(gitwo_resource_id "$target").bootstrap-status"
+data_marker="$GITWO_STATE/$(gitwo_resource_id "$target").data-source"
 db_exists="$(gitwo_pg psql --no-psqlrc -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname = '$GITWO_DB_DEV'" 2>/dev/null)" || gitwo_die "Cannot connect to local PostgreSQL ($GITWO_DB_HOST:$GITWO_DB_PORT as $GITWO_DB_USER)"
 bootstrap_retry_empty=no
 # A failed bootstrap may have left a partially created database. Only retry

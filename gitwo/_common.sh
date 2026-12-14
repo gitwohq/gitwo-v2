@@ -426,14 +426,19 @@ gitwo_resolve_path() {
   printf '%s\n' "$path"
 }
 
+# Central resource identifier. Keep existing IDs unchanged during migration.
+# All storage consumers must use this helper, never infer IDs from display names.
+gitwo_resource_id() {
+  basename "$1"
+}
 gitwo_expected_db_name() {
   local db_slug
-  db_slug="$(basename "$1" | tr '[:lower:]-' '[:lower:]_')"
+  db_slug="$(gitwo_resource_id "$1" | tr '[:lower:]-' '[:lower:]_')"
   local db="${GITWO_DB_PREFIX}_${db_slug}_${2}"
   [[ ${#db} -le 63 && "$db" =~ ^[a-z][a-z0-9_]+_(development|test)$ ]] || gitwo_die "Unsafe or too-long PostgreSQL DB name: $db"
   printf '%s\n' "$db"
 }
-gitwo_state_path() { printf '%s/%s.env' "$GITWO_STATE" "$(basename "$1")"; }
+gitwo_state_path() { printf '%s/%s.env' "$GITWO_STATE" "$(gitwo_resource_id "$1")"; }
 gitwo_load_state() {
   local file
   file="$(gitwo_state_path "$1")"
