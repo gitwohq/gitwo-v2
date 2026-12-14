@@ -82,6 +82,8 @@ gitwo new develop --no-setup >/dev/null 2> "$tmp/parallel-1.err" & pid_a=$!
 gitwo new develop --no-setup >/dev/null 2> "$tmp/parallel-2.err" & pid_b=$!
 wait "$pid_a"; wait "$pid_b"
 [[ -d "$tmp/work/.gitwo-workspaces/alpha/develop-2" && -d "$tmp/work/.gitwo-workspaces/alpha/develop-3" ]]
+# Preserve a freeform workspace created before a naming policy switch.
+legacy_freeform="$(gitwo new feature 'Legacy resume' --no-setup)"
 # New branch naming is opt-in until isolated Rails/Compose E2E passes.
 (
   export GITWO_WORKTREE_NAMING=branch
@@ -95,6 +97,8 @@ wait "$pid_a"; wait "$pid_b"
   [[ "$(gitwo checkout feature/ENG-77-fix-API)" == "$first" ]]
   [[ "$(gitwo new feature ENG-77 --instance 2 --resume --no-setup)" == "$second" ]]
   [[ "$(gitwo checkout feature/ENG-42-fix-alpha)" == "$root/eng-42-feature" ]]
+  [[ "$(gitwo new feature 'Legacy resume' --resume --instance 1 --no-setup)" == "$legacy_freeform" ]]
+  [[ "$(gitwo checkout develop-1)" == "$root/develop-1" ]]
   local_first="$(gitwo new feature 'Branch naming' --no-setup)"
   local_second="$(gitwo new feature 'Branch naming' --no-setup)"
   [[ "$local_first" == "$root/feature/branch-naming" && "$local_second" == "$root/feature/branch-naming-2" ]]
@@ -102,6 +106,9 @@ wait "$pid_a"; wait "$pid_b"
   experiment="$(gitwo new develop --no-setup)"
   [[ "$experiment" == "$root/experiment/develop-4" ]]
   [[ "$(gitwo checkout experiment/develop-4)" == "$experiment" ]]
+  [[ "$(gitwo checkout develop-4)" == "$experiment" ]]
+  [[ "$(GITWO_WORKTREE_NAMING=ticket gitwo new feature 'Branch naming' --resume --instance 1 --no-setup)" == "$local_first" ]]
+  [[ "$(GITWO_WORKTREE_NAMING=ticket gitwo new develop --resume --instance 4 --no-setup)" == "$experiment" ]]
   (
     source "$tmp/prefix/share/gitwo/_common.sh"
     a="$(gitwo_resource_id "$first")"; b="$(gitwo_resource_id "$second")"

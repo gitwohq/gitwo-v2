@@ -401,12 +401,8 @@ gitwo_resolve_path() {
       printf '%s\n' "$path"
       return 0
     elif [[ "$input" =~ ^develop-([1-9][0-9]*)$ ]]; then
-      path="$GITWO_ROOT/$input"
-      [[ -d "$path" ]] || gitwo_die "Missing develop workspace: $path"
-      [[ "$(git -C "$path" branch --show-current 2>/dev/null)" == "experiment/develop-${BASH_REMATCH[1]}" ]] || gitwo_die 'Develop workspace branch does not match its directory'
-      [[ "$(gitwo_git_common "$GITWO_SOURCE")" == "$(gitwo_git_common "$path")" ]] || gitwo_die 'Develop worktree belongs to a different repository'
-      printf '%s\n' "$path"
-      return 0
+      gitwo_resolve_branch "experiment/develop-${BASH_REMATCH[1]}"
+      return $?
     elif [[ "$input" =~ ^([A-Za-z][A-Za-z0-9]{1,14}-[0-9]{1,10})-(feature|bugfix|hotfix)(-([1-9][0-9]*))?$ ]]; then
       ticket="${BASH_REMATCH[1]}"
       selector_type="${BASH_REMATCH[2]}"

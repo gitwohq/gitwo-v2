@@ -178,7 +178,22 @@ elif [[ "$freeform" == yes ]]; then
   target="$GITWO_ROOT/$ticket"
   branch="feature/$ticket"
   if [[ "$resume" == yes ]]; then
-    if [[ "$GITWO_WORKTREE_NAMING" == branch ]]; then target="$(gitwo_resolve_branch "$branch")"; else target="$(gitwo_resolve_path "$ticket")"; fi
+    # Resume by the actual branch, independent of the current layout policy.
+    # The first instance changed from name-1 to name; reject ambiguity.
+    if [[ "$instance" == 1 ]]; then
+      old_branch="feature/$feature_name-1"
+      new_branch="feature/$feature_name"
+      if git -C "$GITWO_SOURCE" show-ref --verify --quiet "refs/heads/$old_branch"; then
+        if git -C "$GITWO_SOURCE" show-ref --verify --quiet "refs/heads/$new_branch"; then
+          gitwo_die "Ambiguous first feature instance; select the exact branch: $old_branch or $new_branch"
+        fi
+        branch="$old_branch"
+      else
+        branch="$new_branch"
+      fi
+    fi
+    target="$(gitwo_resolve_branch "$branch")"
+    ticket="${branch#feature/}"
     gitwo_verify_target "$target" "$branch"
   fi
 else

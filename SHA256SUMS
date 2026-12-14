@@ -10,7 +10,7 @@ d7c35aee4fff5546ae7583647f86b5f6a3528c91a399b36dd0d7e08af8462790  ./docs/configu
 3692782244dd7ecab5b0c42b06ac2f1ed5f38504cec39ee88053b46fea29048d  ./docs/team-onboarding.md
 c27a9faec8da2d8098f5a7b3ff82b60ebb455b08b92249340c058d049dea2bca  ./docs/workspace-activation.md
 98b7c6f4208fce87df7f1941ad1f4dd7c4d99f4275b0a1233bda41bf1291b962  ./gitwo/_adapter.sh
-7dc0d258c7dc9c3553ebecfa90ed692c7de00345578461c02cbfd795e746842d  ./gitwo/_common.sh
+3f7054427637884b54a5b175d046573521407897cddec2d2bc67a409bc55a4c8  ./gitwo/_common.sh
 af51a31e2f0618aa4c0b099dcc3f484faf1d967b4efe9f0f93b728aaaa94e0f7  ./gitwo/_dumps.sh
 01affd4cffe294c95fd5166b9c45f27944af1d1f6c3670071741138ec1adc4be  ./gitwo/_launcher.sh
 da0f9d1dbc85c42974dd7b2f2646c374c71e11fd3b4620631853df902989f4d1  ./gitwo/_lifecycle.sh
@@ -50,7 +50,7 @@ c06061264219e5e31cd575003200f0bc726c1d6022918a83412d8ba65f1ebf79  ./gitwo/jira-t
 ca1fe259ede951f76884444a82f7c7449f2bec4277bf443511f2c05b86ef92f9  ./gitwo/jira.example.env
 9b956e9248b2e0e8c74ef569a9e817a79ee580e4da79ff36e93edfc0c97b30f7  ./gitwo/list.sh
 8793ac52ff05acd5400f791d5d709a80a3a16f5a9e812b5432a64500caab1866  ./gitwo/logs.sh
-5d1c9f7058625d0bb86b1d338ca49b52eaf5a1a339dc4e82401f68d9e5ae2f0e  ./gitwo/new.sh
+c9e0a5afda3c64a172c827effe845d7845d6762dc6e65088fb515687fc9880e8  ./gitwo/new.sh
 13c5f45c3ee35818bcd2b58968e3e909f153e84dc70967b060920d57891b9bf0  ./gitwo/onboard.rb
 b61ccab21a5bc1903182443de6d2e828f599df57d716a9d720d3db3f374aaca1  ./gitwo/open.sh
 958a3d329f3dc199475cc19129310cab06b0999c14fdb087a4c3d9579d77a514  ./gitwo/project.rb
@@ -84,7 +84,7 @@ d3fefdb4c7fe0d2b8694c4aa93d8725805edb910cd5420f69b72979db0cd2ab1  ./gitwo/test-s
 1227d6f66102d220e5c3a94c00feeb04def743646c3d5c7d3cb2b4796e5ec0ac  ./gitwo/test-supervisor.rb
 0f7a78f7c6bdcdc8f09e5ba82853697378d943a7c69001f38e18854b2bf8230e  ./gitwo/test-team-onboard.sh
 4a6968a58ef6f3e3b7a5d66860cc216c8968acfc8225001a53df6239584d8bf6  ./gitwo/test-testing.sh
-77163171d15fbc2797ed57323c137131bece38eaa34d9caf99666f20cfec4224  ./gitwo/test-universal.sh
+f2eb1c13172abce3f22884bc0560a423aca78aedba9d7de237eff0e70d8f5f19  ./gitwo/test-universal.sh
 d5316d2eeec13c71dc7fe67c94963469e9fb436403e6164abbba5a9da4c11dad  ./gitwo/test-workspace-env.sh
 14144922f7a7d428e90c569dff80aa2fe43c721d1c6972dc9c72cc14718addda  ./gitwo/VERSION
 72ff793709d90bfd2c978a5bfdcf5d206af02fc414c8e07ef9331c7107a958a8  ./gitwo/workspace-env.sh
