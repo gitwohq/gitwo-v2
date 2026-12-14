@@ -1,6 +1,6 @@
 # ADR 0001: Branch-based workspace paths and stable resource identity
 
-Status: Accepted design; rollout in progress. Exact branch selectors and the opt-in branch layout are implemented in this PR. The legacy layout remains the default until isolation acceptance tests pass.
+Status: Accepted design. Branch layout is the default in the draft implementation. Release and merge remain gated on Linux and macOS acceptance.
 
 ## Context
 
@@ -13,7 +13,7 @@ the path would break those contracts and can cross-wire isolated resources.
 
 ## Decision
 
-- For newly created workspaces the target default is worktrees.naming: branch.
+- For newly created workspaces the default is worktrees.naming: branch.
   Preserve the full Git branch relative to the project workspace root, including
   slash-separated components and case. For example, feature/RCAM-5303-fix-api.
 - Support ticket as the legacy policy; branch-flat is an optional later policy
@@ -54,7 +54,7 @@ the path would break those contracts and can cross-wire isolated resources.
    symlink collisions, prefix conflicts, long names, multiple branch types,
    legacy compatibility, exact selection, isolated development/test databases,
    runtime, Compose and removal/cleanup. Run existing CI and macOS acceptance
-   before enabling the new default.
+   before merging or releasing the new default.
 
 ## Consequences
 

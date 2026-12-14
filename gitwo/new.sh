@@ -26,7 +26,7 @@ Options:
   --dump=PATH      Restore a pg_dump archive from the configured dumps directory instead of seeds.
                    PATH may be a file or a dated directory with one archive.
   --rebuild-db     Explicit reset for a managed partial DB. Requires --seed and confirmation.
-  --instance N     Use an explicit workspace number (ticket: 0,1,...; develop: 1,2,...). Auto-increment otherwise.
+  --instance N     Use an explicit workspace number (default branch layout: 1,2,...). Auto-increment otherwise.
   --resume         Resume existing worktree without modifying its Git branch.
   --preview        Display resolved branch, base and path without creating it.
   --verbose        Stream dependency/build output instead of concise steps.
