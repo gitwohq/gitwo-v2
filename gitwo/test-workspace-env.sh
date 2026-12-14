@@ -4,7 +4,24 @@
 set -euo pipefail
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/gitwo-env.XXXXXXXX")"
+# Canonicalize Darwin's /var -> /private/var alias before asserting exact paths.
+tmp="$(cd -- "$tmp" && pwd -P)"
 trap 'rm -rf -- "$tmp"' EXIT
+# Surface the failing assertion and fixture logs before the EXIT trap removes them.
+# The fixture contains only synthetic project data; do not dump the environment.
+set -E
+report_failure() {
+  local line="$1" status="$2" log
+  trap - ERR
+  printf 'Workspace env regression failed at line %s (exit %s)\n' "$line" "$status" >&2
+  for log in "$tmp"/*-env.log "$tmp"/*-verify-after.log "$tmp"/*-integration-apply; do
+    [[ -f "$log" ]] || continue
+    printf '\n--- %s ---\n' "$(basename "$log")" >&2
+    tail -n 35 "$log" >&2
+  done
+  return "$status"
+}
+trap 'report_failure "$LINENO" "$?"' ERR
 export HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/home/.config"
 mkdir -p "$HOME" "$tmp/work" "$tmp/prefix/bin" "$tmp/prefix/share/gitwo" "$tmp/tools" "$tmp/fake-ruby/bin"
 cp -R "$here/." "$tmp/prefix/share/gitwo/"
