@@ -10,7 +10,7 @@ d7c35aee4fff5546ae7583647f86b5f6a3528c91a399b36dd0d7e08af8462790  ./docs/configu
 3692782244dd7ecab5b0c42b06ac2f1ed5f38504cec39ee88053b46fea29048d  ./docs/team-onboarding.md
 c27a9faec8da2d8098f5a7b3ff82b60ebb455b08b92249340c058d049dea2bca  ./docs/workspace-activation.md
 98b7c6f4208fce87df7f1941ad1f4dd7c4d99f4275b0a1233bda41bf1291b962  ./gitwo/_adapter.sh
-5fd222f74815e361968a1fa7eadac73b32c2ef3e7f29262ab09780f5285c6ed8  ./gitwo/_common.sh
+63afaa07641e896392a111f0495fe328020c5784fc8b096a0a7e931349bfe96b  ./gitwo/_common.sh
 af51a31e2f0618aa4c0b099dcc3f484faf1d967b4efe9f0f93b728aaaa94e0f7  ./gitwo/_dumps.sh
 01affd4cffe294c95fd5166b9c45f27944af1d1f6c3670071741138ec1adc4be  ./gitwo/_launcher.sh
 da0f9d1dbc85c42974dd7b2f2646c374c71e11fd3b4620631853df902989f4d1  ./gitwo/_lifecycle.sh
@@ -25,7 +25,7 @@ f7dc11422259135c6c84a131bf1f98dade37bada19e829225663d9f6893050cc  ./gitwo/_testi
 29d01ee71ba5da13acc20a7dcefa3160a21412ae300f51ec3d2a1637752ac80f  ./gitwo/application-env.sh
 e4e7b8e04644ff33902a01d7254e930465d0b1e050038b4551dad95bcf943ed1  ./gitwo/base.sh
 3fd4f34da0b2b3e841a25994ec9c98fe84b64acfdc2479eecf25fdf0e9143691  ./gitwo/baseline.sh
-4ba6d6d6d465142d6552bd5697f4ce0701c50d6b8f3ffb6db483541d93259f0c  ./gitwo/checkout.sh
+0af964a6294c720144a00f9f60c648bab68960ca5609ebc05d7605afb4504b88  ./gitwo/checkout.sh
 fab4912cfe544f11174a3001cb3d19967cce65d060d4d45998ea22e7fb32a4b9  ./gitwo/clean.sh
 027773ba5fc9f1fee3c6bc1e1e345e8070ba6de05965b764fd04201b46bd05df  ./gitwo/config-location.rb
 42910abe0a3f9513720ac40b396f368f708009d3aa0a521e55851e52f198e80d  ./gitwo/config.example.yml
@@ -71,7 +71,7 @@ b25a2fd06626d67170ecba856961e605ec6dc0dd5a17332fc02c55f782a90258  ./gitwo/setup.
 a7076773f388951128ad5b45adfec79b3c3b5655747da38c145f3a0973417375  ./gitwo/team-onboard.rb
 2ae30049e1cc08f184707a486a8d87b6ff0ba57241289bf88f24885bc3c52698  ./gitwo/test-all.sh
 873fc209d2f7299262a5e9fe2db57807e2a28bb9e36b3bcb13e8e1e9c8dd9350  ./gitwo/test-application-env.sh
-9c43a2bd20f90a20251434c6265f036c5591c8f4197d066181f9ae51262e1dc4  ./gitwo/test-freeform.sh
+084a95e3868c0d0d012f3da32c36df7c0c820901b0c3c58030b98f920fdf5ff8  ./gitwo/test-freeform.sh
 06f9ae684fa0ef98ab1ad6c09d55a388929cd740cf88b635b7a98acbf4a5136c  ./gitwo/test-frontend-detection.rb
 7ef01736975f1f708d867be0742c9441fbc4d4116b50edc932bbf611b6d33c27  ./gitwo/test-frontend-readiness.rb
 8279035ef278b009b8cb0315a7d411d41c75e6bf1e9897ded03ee2f56de3b909  ./gitwo/test-launcher.sh
@@ -84,7 +84,7 @@ d3fefdb4c7fe0d2b8694c4aa93d8725805edb910cd5420f69b72979db0cd2ab1  ./gitwo/test-s
 1227d6f66102d220e5c3a94c00feeb04def743646c3d5c7d3cb2b4796e5ec0ac  ./gitwo/test-supervisor.rb
 0f7a78f7c6bdcdc8f09e5ba82853697378d943a7c69001f38e18854b2bf8230e  ./gitwo/test-team-onboard.sh
 4a6968a58ef6f3e3b7a5d66860cc216c8968acfc8225001a53df6239584d8bf6  ./gitwo/test-testing.sh
-8530cf5a588e2cb9f16774fdeace0b84382eab62fccb94e11c759fe6d55b2398  ./gitwo/test-universal.sh
+5ba6f58658086f32a54e4e42b84b08a37a39f83f1aa9590993891346d6b57743  ./gitwo/test-universal.sh
 5671468fc12e1bcddbd9376eef1f50dc3b8c5fdf950e4bd886030e048d19a929  ./gitwo/test-workspace-env.sh
 14144922f7a7d428e90c569dff80aa2fe43c721d1c6972dc9c72cc14718addda  ./gitwo/VERSION
 de0237e8b7505691843a748eed9c3c9644b4c32d30bb93e9f0ee624ad102a5a7  ./gitwo/workspace-env.sh
