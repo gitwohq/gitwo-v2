@@ -84,7 +84,7 @@ d3fefdb4c7fe0d2b8694c4aa93d8725805edb910cd5420f69b72979db0cd2ab1  ./gitwo/test-s
 1227d6f66102d220e5c3a94c00feeb04def743646c3d5c7d3cb2b4796e5ec0ac  ./gitwo/test-supervisor.rb
 0f7a78f7c6bdcdc8f09e5ba82853697378d943a7c69001f38e18854b2bf8230e  ./gitwo/test-team-onboard.sh
 4a6968a58ef6f3e3b7a5d66860cc216c8968acfc8225001a53df6239584d8bf6  ./gitwo/test-testing.sh
-a3ac9afb031180cc29679db4b0629b77ed0bb28ebd104b622420a146c5eaecc4  ./gitwo/test-universal.sh
+77163171d15fbc2797ed57323c137131bece38eaa34d9caf99666f20cfec4224  ./gitwo/test-universal.sh
 5671468fc12e1bcddbd9376eef1f50dc3b8c5fdf950e4bd886030e048d19a929  ./gitwo/test-workspace-env.sh
 14144922f7a7d428e90c569dff80aa2fe43c721d1c6972dc9c72cc14718addda  ./gitwo/VERSION
 72ff793709d90bfd2c978a5bfdcf5d206af02fc414c8e07ef9331c7107a958a8  ./gitwo/workspace-env.sh

@@ -90,9 +90,9 @@ wait "$pid_a"; wait "$pid_b"
   root="$(cd "$(dirname "$root")" && pwd -P)/alpha"
   first="$(gitwo new feature ENG-77 --title 'Fix API' --no-setup)"
   second="$(gitwo new feature ENG-77 --title 'Fix API' --no-setup)"
-  [[ "$first" == "$root/feature/ENG-77-fix-api" ]]
-  [[ "$second" == "$root/feature/ENG-77-fix-api-2" ]]
-  [[ "$(gitwo checkout feature/ENG-77-fix-api)" == "$first" ]]
+  [[ "$first" == "$root/feature/ENG-77-fix-API" ]]
+  [[ "$second" == "$root/feature/ENG-77-fix-API-2" ]]
+  [[ "$(gitwo checkout feature/ENG-77-fix-API)" == "$first" ]]
   [[ "$(gitwo new feature ENG-77 --instance 2 --resume --no-setup)" == "$second" ]]
   [[ "$(gitwo checkout feature/ENG-42-fix-alpha)" == "$root/eng-42-feature" ]]
   local_first="$(gitwo new feature 'Branch naming' --no-setup)"
@@ -111,7 +111,7 @@ wait "$pid_a"; wait "$pid_b"
     gitwo_write_state "$first" feature ENG-77
     [[ "$GITWO_PATH" == "$first" && "$GITWO_DB_DEV" == "$(gitwo_expected_db_name "$first" development)" ]]
   )
-  gitwo list --json | ruby -rjson -e 'a=JSON.parse(STDIN.read).find { |x| x["branch"]=="feature/ENG-77-fix-api" }; abort unless a && a["workspace"]=="feature/ENG-77-fix-api" && a["created_at"] && a["resource_id"].start_with?("w-")'
+  gitwo list --json | ruby -rjson -e 'a=JSON.parse(STDIN.read).find { |x| x["branch"]=="feature/ENG-77-fix-API" }; abort unless a && a["workspace"]=="feature/ENG-77-fix-API" && a["created_at"] && a["resource_id"].start_with?("w-")'
   mkdir -p "$root/feature/ENG-78-FIX-API"
   if gitwo new feature ENG-78 --title 'Fix API' --no-setup >/dev/null 2>&1; then
     echo 'Case-folded collision accepted' >&2; exit 1
