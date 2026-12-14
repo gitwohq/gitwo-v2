@@ -31,8 +31,8 @@ target="$(gitwo_resolve_path "$selector")"
 branch="$(git -C "$target" branch --show-current)"
 gitwo_verify_target "$target" "$branch"
 slug="$(gitwo_resource_id "$target")"
-# Only direct siblings under the legacy application root can be managed.
-[[ "${target%/*}" == "$GITWO_ROOT" && "$target" != "$GITWO_SOURCE" ]] || gitwo_die 'Refusing to remove a non-Gitwo path'
+# Only registered nested or validated legacy worktrees can be managed.
+[[ "$target" == "$GITWO_ROOT/"* && "$target" != "$GITWO_SOURCE" ]] || gitwo_die 'Refusing to remove a non-Gitwo path'
 gitwo_validate_workspace_identity "$target" "$branch"
 
 changes="$(git -C "$target" status --porcelain --untracked-files=all)"

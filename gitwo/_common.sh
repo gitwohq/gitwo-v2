@@ -58,7 +58,7 @@ gitwo_config_load() {
   [[ -n "$settings" ]] || return 0
   while IFS='=' read -r key value; do
     case "$key" in
-      GITWO_ADAPTER|GITWO_PROJECT_SOURCE|GITWO_BASE_BRANCH|GITWO_DUMPS_DIR|GITWO_DB_PREFIX|GITWO_FEATURE_BASE|GITWO_HOTFIX_BASE|GITWO_DB_HOST|GITWO_DB_PORT|GITWO_DB_USER|GITWO_PROXY|GITWO_DOMAIN|GITWO_GIT_WORKFLOW|GITWO_ISSUE_PROVIDER|GITWO_ISSUE_URL|GITWO_CREDENTIAL_PROFILE|GITWO_FRAMEWORK|GITWO_HAS_SIDEKIQ|GITWO_HAS_REDIS|GITWO_BOOTSTRAP|GITWO_SERVICES_BACKEND) ;;
+      GITWO_ADAPTER|GITWO_PROJECT_SOURCE|GITWO_BASE_BRANCH|GITWO_DUMPS_DIR|GITWO_DB_PREFIX|GITWO_FEATURE_BASE|GITWO_HOTFIX_BASE|GITWO_DB_HOST|GITWO_DB_PORT|GITWO_DB_USER|GITWO_PROXY|GITWO_DOMAIN|GITWO_GIT_WORKFLOW|GITWO_ISSUE_PROVIDER|GITWO_ISSUE_URL|GITWO_CREDENTIAL_PROFILE|GITWO_FRAMEWORK|GITWO_HAS_SIDEKIQ|GITWO_HAS_REDIS|GITWO_BOOTSTRAP|GITWO_SERVICES_BACKEND|GITWO_WORKTREE_NAMING) ;;
       *) gitwo_die "Invalid config key: $key" ;;
     esac
     if [[ -z "${!key+x}" ]]; then
@@ -67,6 +67,9 @@ gitwo_config_load() {
   done <<< "$settings"
 }
 gitwo_config_load
+GITWO_WORKTREE_NAMING="${GITWO_WORKTREE_NAMING:-ticket}"
+case "$GITWO_WORKTREE_NAMING" in ticket|branch) ;; *) gitwo_die 'Invalid worktrees.naming' ;; esac
+export GITWO_WORKTREE_NAMING
 GITWO_FEATURE_BASE="${GITWO_FEATURE_BASE:-origin/$(git -C "$GITWO_SOURCE" branch --show-current)}"
 GITWO_HOTFIX_BASE="${GITWO_HOTFIX_BASE:-$GITWO_FEATURE_BASE}"
 # All configurable resource names are one safe segment. Never resolve a user-supplied
@@ -121,7 +124,7 @@ gitwo_issue_key_from_branch() {
     key="${BASH_REMATCH[1]}"
     gitwo_validate_ticket "$key"
     printf "%s\n" "$key"
-  elif [[ "$1" =~ ^feature/([a-z][a-z0-9]*(-[a-z0-9]+)*)-([1-9][0-9]*)$ ]]; then
+  elif [[ "$1" =~ ^feature/[a-z][a-z0-9]*(-[a-z0-9]+)*$ ]]; then
     # Local feature workspaces identify their work item by a normalized name
     # plus a sequential instance. No issue tracker is involved.
     printf '%s\n' "${1#feature/}"
@@ -154,6 +157,11 @@ gitwo_workspace_name() {
 gitwo_validate_workspace_identity() {
   local path="$1" branch="$2" type ticket name canonical
   name="$(basename "$path")"
+  if [[ "$path" == "$GITWO_ROOT/$branch" && "$branch" == */* ]]; then
+    gitwo_branch_path_check "$path" "$branch" existing
+    gitwo_resource_id "$path" >/dev/null || gitwo_die 'Unregistered branch workspace'
+    return 0
+  fi
   if [[ "$branch" =~ ^experiment/develop-([1-9][0-9]*)$ ]]; then
     [[ "$name" == "develop-${BASH_REMATCH[1]}" ]] || gitwo_die "Invalid develop workspace: $name ($branch)"
     return 0
@@ -231,6 +239,10 @@ gitwo_next_feature_instance() {
     (( 10#$n > max )) && max="$((10#$n))"
   done
   while IFS= read -r branch; do
+    if [[ "$branch" == "feature/$name" ]]; then
+      (( max >= 1 )) || max=1
+      continue
+    fi
     n="${branch#feature/$name-}"
     if [[ "$branch" == feature/"$name"-* && "$n" =~ ^[1-9][0-9]*$ ]] && (( 10#$n > max )); then
       max="$((10#$n))"
@@ -301,11 +313,9 @@ gitwo_choose_workspace() {
   local -a paths=() branches=()
   while IFS= read -r path; do
     [[ -n "$path" && "$path" != "$GITWO_SOURCE" ]] || continue
-    [[ "${path%/*}" == "$GITWO_ROOT" && -d "$path" && ! -L "$path" ]] || continue
-    name="${path##*/}"
-    [[ "$name" =~ ^[a-z][a-z0-9]{1,14}-[0-9]{1,10}-(feature|bugfix|hotfix)(-[1-9][0-9]*)?$ || "$name" =~ ^develop-[1-9][0-9]*$ || "$name" =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*-[1-9][0-9]*$ ]] || continue
+    [[ "$path" == "$GITWO_ROOT/"* && -d "$path" && ! -L "$path" ]] || continue
     br="$(git -C "$path" branch --show-current 2>/dev/null || true)"
-    [[ "$br" =~ ^(feature|bugfix|hotfix)/[A-Z][A-Z0-9]{1,14}-[0-9]{1,10}(-|$) || "$br" =~ ^experiment/develop-[1-9][0-9]*$ || "$br" == feature/"$name" ]] || continue
+    (gitwo_verify_target "$path" "$br" && gitwo_validate_workspace_identity "$path" "$br") 2>/dev/null || continue
     paths+=("$path")
     branches+=("$br")
     total=$((total + 1))
@@ -346,7 +356,7 @@ gitwo_resolve_branch() {
     esac
   done < <(git -C "$GITWO_SOURCE" worktree list --porcelain -z)
   [[ "$count" == 1 ]] || gitwo_die "Expected one local worktree for branch $branch; found $count"
-  [[ "$match" != "$GITWO_SOURCE" && "${match%/*}" == "$GITWO_ROOT" ]] ||
+  [[ "$match" != "$GITWO_SOURCE" && "$match" == "$GITWO_ROOT/"* ]] ||
     gitwo_die "Branch is not in the managed Gitwo workspace root: $branch"
   gitwo_verify_target "$match" "$branch"
   gitwo_validate_workspace_identity "$match" "$branch"
@@ -401,7 +411,17 @@ gitwo_resolve_path() {
       [[ -n "$p" ]] || continue
       br="$(git -C "$p" branch --show-current 2>/dev/null || true)"
       if gitwo_matches_issue_branch "$br" "$ticket"; then
-        if [[ -n "$selector_type" ]]; then
+        (gitwo_validate_workspace_identity "$p" "$br") 2>/dev/null || continue
+        if [[ "$p" == "$GITWO_ROOT/$br" && "$br" == */* ]]; then
+          local registered
+          registered="$(gitwo_registered_instance "$p")" || continue
+          if [[ -n "$selector_type" ]]; then
+            [[ "$br" == "$selector_type/"* ]] || continue
+            [[ "$registered" == "${instance:-1}" || ( "$instance" == 0 && "$registered" == 1 ) ]] || continue
+          elif [[ -n "$instance" ]]; then
+            [[ "$registered" == "$instance" ]] || continue
+          fi
+        elif [[ -n "$selector_type" ]]; then
           [[ "$p" == "$(gitwo_instance_path "$ticket" "$selector_type" "$instance")" ]] || continue
           [[ "$br" == "$selector_type/"* ]] || continue
         elif [[ -n "$instance" ]]; then
@@ -422,14 +442,89 @@ gitwo_resolve_path() {
     path="$matching"
   fi
   [[ "$(gitwo_git_common "$GITWO_SOURCE")" == "$(gitwo_git_common "$path")" ]] || gitwo_die "Not a worktree of $GITWO_SOURCE"
-  [[ "$path" != "$GITWO_SOURCE" ]] || gitwo_die 'Refusing to manage the base develop copy'
+  [[ "$path" != "$GITWO_SOURCE" && "$path" == "$GITWO_ROOT/"* ]] || gitwo_die 'Refusing to manage an unmanaged path'
+  br="$(git -C "$path" branch --show-current)"
+  gitwo_verify_target "$path" "$br"
+  gitwo_validate_workspace_identity "$path" "$br"
   printf '%s\n' "$path"
 }
 
 # Central resource identifier. Keep existing IDs unchanged during migration.
 # All storage consumers must use this helper, never infer IDs from display names.
+gitwo_branch_identity_key() {
+  local digest
+  digest="$(printf '%s\n%s' "$GITWO_PROJECT_ID" "$1" | ruby -rdigest -e 'print Digest::SHA256.hexdigest(STDIN.read)[0,20]')" || return 1
+  printf 'w-%s-id\n' "$digest"
+}
+gitwo_branch_path_check() {
+  local path="$1" branch="$2" mode="$3"
+  [[ "$branch" =~ ^(feature|bugfix|hotfix|experiment)/[A-Za-z0-9][A-Za-z0-9._-]*$ ]] ||
+    gitwo_die "Unsafe branch path: $branch"
+  git check-ref-format --branch "$branch" >/dev/null || gitwo_die 'Invalid Git branch'
+  [[ "$path" == "$GITWO_ROOT/$branch" ]] || gitwo_die 'Branch/path mismatch'
+  ruby -e '
+    root, target, mode = ARGV
+    abort "Noncanonical path" unless File.expand_path(target) == target
+    abort "Path too long" if target.bytesize > 1024
+    current = "/"
+    target.split("/").reject(&:empty?).each do |segment|
+      abort "Path component too long" if segment.bytesize > 255
+      if File.directory?(current)
+        collision = Dir.children(current).find { |s| s.casecmp?(segment) && s != segment }
+        abort "Case-folded path collision: #{collision}" if collision
+      end
+      current = File.join(current, segment)
+      abort "Symlink in workspace path: #{current}" if File.symlink?(current)
+      abort "Non-directory workspace ancestor: #{current}" if File.exist?(current) && !File.directory?(current)
+    end
+    abort "Missing workspace" if mode == "existing" && !File.directory?(target)
+  ' "$GITWO_ROOT" "$path" "$mode" || gitwo_die 'Unsafe branch workspace path'
+  local parent
+  parent="$(dirname "$path")"
+  if [[ -d "$parent" ]] && git -C "$parent" rev-parse --show-toplevel >/dev/null 2>&1; then
+    gitwo_die 'Workspace namespace is inside another Git checkout'
+  fi
+}
+gitwo_identity_record() {
+  local path="$1" id
+  id="$(gitwo_branch_identity_key "$path")" || return 1
+  printf '%s/identities/%s.identity\n' "$GITWO_STATE" "$id"
+}
+gitwo_registered_instance() {
+  local path="$1" file
+  file="$(gitwo_identity_record "$path")" || return 1
+  [[ -f "$file" && ! -L "$file" && ! -L "$GITWO_STATE/identities" ]] || gitwo_die "Missing or unsafe workspace identity: $file"
+  ruby -e '
+    file, path, root = ARGV
+    lines = File.readlines(file, chomp: true)
+    abort "Workspace identity mismatch" unless lines.length == 4 && lines[0] == "1" && lines[1] == path &&
+      lines[2] == path.delete_prefix(root + "/") && lines[3].match?(/\A[1-9][0-9]*\z/)
+    puts lines[3]
+  ' "$file" "$path" "$GITWO_ROOT"
+}
+gitwo_register_branch_identity() {
+  local path="$1" branch="$2" instance="$3" file
+  gitwo_branch_path_check "$path" "$branch" new
+  [[ "$instance" =~ ^[1-9][0-9]*$ ]] || gitwo_die 'Invalid branch instance'
+  [[ ! -L "$GITWO_STATE" && ! -L "$GITWO_STATE/identities" ]] || gitwo_die 'Unsafe identity directory'
+  mkdir -p "$GITWO_STATE/identities"
+  chmod 700 "$GITWO_STATE/identities"
+  file="$(gitwo_identity_record "$path")"
+  if [[ -e "$file" || -L "$file" ]]; then
+    gitwo_die "Workspace identity already reserved: $file"
+  fi
+  (umask 077; set -C; printf '1\n%s\n%s\n%s\n' "$path" "$branch" "$instance" > "$file") ||
+    gitwo_die 'Could not reserve workspace identity'
+}
 gitwo_resource_id() {
-  basename "$1"
+  local path="$1" relative
+  relative="${path#"$GITWO_ROOT/"}"
+  if [[ "$path" == "$GITWO_ROOT/"* && "$relative" == */* ]]; then
+    gitwo_registered_instance "$path" >/dev/null || return 1
+    gitwo_branch_identity_key "$path"
+  else
+    basename "$path"
+  fi
 }
 gitwo_expected_db_name() {
   local db_slug
@@ -472,7 +567,9 @@ gitwo_write_state() {
   local path="$1" type="$2" ticket="$3" slug db_name file
   # Keep the original DB for the unnumbered worktree and isolate numbered ones.
   slug="$(basename "$path")"
-  if [[ "$type" == develop ]]; then
+  if [[ "$path" == "$GITWO_ROOT/"*/* ]]; then
+    gitwo_validate_workspace_identity "$path" "$(git -C "$path" branch --show-current)"
+  elif [[ "$type" == develop ]]; then
     [[ "$slug" == "$(gitwo_workspace_name "$type" "$ticket")" ]] || gitwo_die "Unexpected develop workspace directory: $slug"
   elif [[ "$type" == feature && "$ticket" =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*-[1-9][0-9]*$ &&
             "$slug" == "$ticket" ]]; then
