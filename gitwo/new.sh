@@ -26,7 +26,7 @@ Options:
   --dump=PATH      Restore a pg_dump archive from the configured dumps directory instead of seeds.
                    PATH may be a file or a dated directory with one archive.
   --rebuild-db     Explicit reset for a managed partial DB. Requires --seed and confirmation.
-  --instance N     Use an explicit workspace number (ticket: 0,1,...; develop: 1,2,...). Auto-increment otherwise.
+  --instance N     Use an explicit workspace number (default branch layout: 1,2,...). Auto-increment otherwise.
   --resume         Resume existing worktree without modifying its Git branch.
   --preview        Display resolved branch, base and path without creating it.
   --verbose        Stream dependency/build output instead of concise steps.
@@ -163,7 +163,7 @@ if [[ "$type" == develop ]]; then
   target="$GITWO_ROOT/develop-$instance"
   branch="experiment/develop-$instance"
   if [[ "$resume" == yes ]]; then
-    target="$(gitwo_resolve_path "develop-$instance")"
+    if [[ "$GITWO_WORKTREE_NAMING" == branch ]]; then target="$(gitwo_resolve_branch "$branch")"; else target="$(gitwo_resolve_path "develop-$instance")"; fi
     branch="$(git -C "$target" branch --show-current)"
     gitwo_verify_target "$target" "$branch"
   fi
@@ -174,10 +174,26 @@ elif [[ "$freeform" == yes ]]; then
     [[ -n "$instance" ]] || instance="$(gitwo_next_feature_instance "$feature_name")"
   fi
   ticket="$feature_name-$instance"
+  if [[ "$GITWO_WORKTREE_NAMING" == branch && "$instance" == 1 ]]; then ticket="$feature_name"; fi
   target="$GITWO_ROOT/$ticket"
   branch="feature/$ticket"
   if [[ "$resume" == yes ]]; then
-    target="$(gitwo_resolve_path "$ticket")"
+    # Resume by the actual branch, independent of the current layout policy.
+    # The first instance changed from name-1 to name; reject ambiguity.
+    if [[ "$instance" == 1 ]]; then
+      old_branch="feature/$feature_name-1"
+      new_branch="feature/$feature_name"
+      if git -C "$GITWO_SOURCE" show-ref --verify --quiet "refs/heads/$old_branch"; then
+        if git -C "$GITWO_SOURCE" show-ref --verify --quiet "refs/heads/$new_branch"; then
+          gitwo_die "Ambiguous first feature instance; select the exact branch: $old_branch or $new_branch"
+        fi
+        branch="$old_branch"
+      else
+        branch="$new_branch"
+      fi
+    fi
+    target="$(gitwo_resolve_branch "$branch")"
+    ticket="${branch#feature/}"
     gitwo_verify_target "$target" "$branch"
   fi
 else
@@ -200,6 +216,7 @@ if [[ "$type" != develop && "$freeform" == no && "$resume" == yes ]]; then
   gitwo_verify_target "$target" "$branch"
   gitwo_log "Resuming $branch without fetching or changing its Git state"
 elif [[ "$type" != develop && "$freeform" == no ]]; then
+  if [[ "$GITWO_WORKTREE_NAMING" == branch && -n "$instance" ]]; then instance="$((instance - 1))"; fi
   [[ -n "$instance" ]] || instance="$(gitwo_next_instance "$ticket" "$type")"
   target="$(gitwo_instance_path "$ticket" "$type" "$instance")"
   resolution_args=(resolve "$issue")
@@ -213,8 +230,18 @@ elif [[ "$type" != develop && "$freeform" == no ]]; then
   [[ "$resolved_ticket" == "$ticket" ]] || gitwo_die 'Unexpected Jira issue key changed during resolution'
   branch="$(gitwo_branch "$type" "$ticket")"
   [[ -z "$slug" ]] || branch="$branch-$slug"
-  [[ "$instance" == 0 ]] || branch="$branch-$instance"
+  if [[ "$GITWO_WORKTREE_NAMING" == branch ]]; then
+    [[ "$instance" == 0 ]] || branch="$branch-$((instance + 1))"
+  else
+    [[ "$instance" == 0 ]] || branch="$branch-$instance"
+  fi
   git check-ref-format --branch "$branch" >/dev/null || gitwo_die "Invalid Git branch name: $branch"
+fi
+if [[ "$resume" == no && "$GITWO_WORKTREE_NAMING" == branch ]]; then
+  target="$GITWO_ROOT/$branch"
+  identity_instance="$instance"
+  if [[ "$type" != develop && "$freeform" == no ]]; then identity_instance="$((instance + 1))"; fi
+  gitwo_branch_path_check "$target" "$branch" new
 fi
 if [[ -n "$dump_ref" ]]; then
   # Fail before creating a Git branch if the archive path is invalid.
@@ -260,7 +287,8 @@ new_error() {
       # Preserve the exact issue/name and numbered instance in recovery hints.
       printf -v quoted_issue '%q' "$issue"
       retry_command="$GITWO_DIR/new.sh $type $quoted_issue"
-      [[ -z "$instance" || "$instance" == 0 ]] || retry_command+=" --instance $instance"
+      recovery_instance="${identity_instance:-$instance}"
+      [[ -z "$recovery_instance" || "$recovery_instance" == 0 ]] || retry_command+=" --instance $recovery_instance"
       gitwo_warn "Workspace preserved after failure. Retry with: $retry_command --resume"
     fi
   fi
@@ -273,7 +301,7 @@ if [[ "$freeform" == yes ]]; then
 else
   gitwo_ui_meta "Issue" "$ticket"
 fi
-gitwo_ui_meta "Instance" "${instance:-0}"
+gitwo_ui_meta "Instance" "${identity_instance:-${instance:-0}}"
 gitwo_ui_meta "Branch" "$branch"
 gitwo_ui_meta "Base" "$base"
 gitwo_ui_meta "Directory" "$target"
@@ -293,7 +321,10 @@ if [[ "$resume" == no ]]; then
       gitwo_die "Remote branch already exists: origin/$branch. Refusing duplicate"
     fi
   fi
-  mkdir -p "$GITWO_ROOT"
+  if [[ "$GITWO_WORKTREE_NAMING" == branch ]]; then
+    gitwo_register_branch_identity "$target" "$branch" "$identity_instance"
+  fi
+  mkdir -p "$(dirname "$target")"
   gitwo_ui_run "Create worktree from $base" git -C "$GITWO_SOURCE" worktree add --no-track -b "$branch" "$target" "$base"
   if [[ "$type" == develop ]]; then
     gitwo_record_develop_instance "$instance"
@@ -302,11 +333,13 @@ if [[ "$resume" == no ]]; then
   else
     gitwo_record_instance "$ticket" "$type" "$instance"
   fi
-  created_marker="$GITWO_STATE/$(basename "$target").created-at"
+  created_marker="$GITWO_STATE/$(gitwo_resource_id "$target").created-at"
   [[ ! -e "$created_marker" && ! -L "$created_marker" ]] || gitwo_die "Existing creation marker for new workspace: $created_marker"
   (umask 077; date -u '+%Y-%m-%dT%H:%M:%SZ' > "$created_marker")
 fi
 if [[ "$setup" == yes ]]; then
+  selector="$branch"
+  if [[ "${target%/*}" == "$GITWO_ROOT" ]]; then selector="$(basename "$target")"; fi
   args=("$target")
   [[ "$db" == dump ]] || args+=("--db=$db")
   [[ "$tests" == yes ]] && args+=(--test)
@@ -320,14 +353,14 @@ if [[ "$setup" == yes ]]; then
   # Rails remains isolated through gitwo run even without native direnv setup.
   if [[ -e "$target/.envrc" || -L "$target/.envrc" ]]; then
     gitwo_log 'Existing application .envrc preserved. No Gitwo activation file generated.'
-    gitwo_log "Use: gitwo run $(basename "$target") rails <command> (isolated DB)"
+    gitwo_log "Use: gitwo run $selector rails <command> (isolated DB)"
     gitwo_log 'Native bin/rails isolation has not been verified by Gitwo.'
   elif [[ -e "$GITWO_SOURCE/.envrc" || -L "$GITWO_SOURCE/.envrc" ]]; then
     gitwo_warn 'Application .envrc exists in the primary checkout but was not transferable. Not generating a replacement.'
-    gitwo_log "Use: gitwo run $(basename "$target") rails <command> (isolated DB)"
+    gitwo_log "Use: gitwo run $selector rails <command> (isolated DB)"
   elif ! "$GITWO_DIR/workspace-env.sh" init "$target" >&2; then
     gitwo_warn 'Rails workspace is ready through gitwo run, but native bin/rails isolation was not verified.'
-    gitwo_log "Use: gitwo run $(basename "$target") rails <command> (isolated DB)"
+    gitwo_log "Use: gitwo run $selector rails <command> (isolated DB)"
     gitwo_log 'Optional native activation: gitwo workspace env integrate --dry-run'
   fi
 else

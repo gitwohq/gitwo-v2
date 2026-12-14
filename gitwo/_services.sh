@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gitwo-owned, per-workspace Compose PostgreSQL and Redis services.
 # No application compose.yaml file is read, executed, or rewritten.
-gitwo_compose_dir() { printf '%s/runtime/%s/compose\n' "$GITWO_STATE" "$(basename "$1")"; }
+gitwo_compose_dir() { printf '%s/runtime/%s/compose\n' "$GITWO_STATE" "$(gitwo_resource_id "$1")"; }
 gitwo_compose_name() {
   local suffix
   suffix="$(printf %s "$1" | ruby -rdigest -e 'print Digest::SHA256.hexdigest(STDIN.read)[0,12]')"

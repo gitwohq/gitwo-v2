@@ -222,6 +222,7 @@ module GitwoDetection
         'storage' => { 'dumps_directory' => 'dumps' },
         'services' => { 'backend' => 'native' },
         'branches' => { 'feature_base' => feature_base, 'hotfix_base' => hotfix_base },
+        'worktrees' => { 'naming' => 'branch' },
         'database' => { 'host' => 'localhost', 'port' => 5432, 'user' => db_user, 'prefix' => prefix, 'bootstrap' => 'schema' },
         'runtime' => { 'proxy' => proxy, 'domain' => domain }
       },

@@ -53,7 +53,7 @@ gitwo_validate_workspace_identity "$workspace" "$branch"
 gitwo_load_state "$workspace"
 gitwo_db_settings
 
-slug="$(basename "$workspace")"
+slug="$(gitwo_resource_id "$workspace")"
 marker="$GITWO_STATE/${slug}.db-ready"
 bootstrap="$GITWO_STATE/${slug}.bootstrap-status"
 [[ -f "$marker" && ! -L "$marker" && "$(cat "$marker")" == "$GITWO_DB_DEV" ]] || gitwo_die 'Gitwo workspace database is not registered or ready'

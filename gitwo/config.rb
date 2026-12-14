@@ -29,6 +29,9 @@ SCHEMA = {
     'feature_base' => 'GITWO_FEATURE_BASE',
     'hotfix_base' => 'GITWO_HOTFIX_BASE'
   },
+  'worktrees' => {
+    'naming' => 'GITWO_WORKTREE_NAMING'
+  },
   'database' => {
     'host' => 'GITWO_DB_HOST',
     'port' => 'GITWO_DB_PORT',
@@ -78,6 +81,8 @@ end
 
 def validate_value(key, value)
   case key
+  when 'GITWO_WORKTREE_NAMING'
+    valid = %w[ticket branch].include?(value)
   when 'GITWO_GIT_WORKFLOW'
     valid = %w[gitflow github-flow trunk-based gitlab-flow custom].include?(value)
   when 'GITWO_ISSUE_PROVIDER'

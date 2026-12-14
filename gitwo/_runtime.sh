@@ -3,8 +3,8 @@
 # This file is sourced after _common.sh. Bash 3.2 compatible.
 
 _gitwo_runtime_root() { printf '%s/runtime\n' "$GITWO_STATE"; }
-_gitwo_runtime_dir() { printf '%s/%s\n' "$(_gitwo_runtime_root)" "$(basename "$1")"; }
-_gitwo_runtime_ports_file() { printf '%s/%s.ports\n' "$(_gitwo_runtime_root)" "$(basename "$1")"; }
+_gitwo_runtime_dir() { printf '%s/%s\n' "$(_gitwo_runtime_root)" "$(gitwo_resource_id "$1")"; }
+_gitwo_runtime_ports_file() { printf '%s/%s.ports\n' "$(_gitwo_runtime_root)" "$(gitwo_resource_id "$1")"; }
 _gitwo_runtime_port_free() {
   ruby -rsocket -e 'begin; s = TCPServer.new("127.0.0.1", Integer(ARGV.fetch(0))); s.close; rescue SystemCallError; exit 1; end' "$1"
 }
@@ -74,7 +74,7 @@ gitwo_runtime_existing_load() {
 }
 gitwo_runtime_load() {
   _gitwo_runtime_allocate "$1"
-  gitwo_runtime_existing_load "$1" || gitwo_die "Missing runtime ports for $(basename "$1")"
+  gitwo_runtime_existing_load "$1" || gitwo_die "Missing runtime ports for $(gitwo_resource_id "$1")"
 }
 _gitwo_redis_port() { if [[ "$1" == development ]]; then printf '%s\n' "$REDIS_DEV_PORT"; else printf '%s\n' "$REDIS_TEST_PORT"; fi; }
 gitwo_redis_url() { printf 'redis://127.0.0.1:%s/0\n' "$(_gitwo_redis_port "$1")"; }
@@ -151,5 +151,5 @@ gitwo_runtime_environment() {
   export REDIS_URL="$url" SIDEKIQ_REDIS_URL="$url" GITWO_REDIS_URL="$url"
 }
 
-gitwo_web_name() { printf '%s.%s\n' "$(basename "$1")" "${GITWO_DOMAIN:-$(basename "$GITWO_SOURCE")}"; }
+gitwo_web_name() { printf '%s.%s\n' "$(gitwo_resource_id "$1")" "${GITWO_DOMAIN:-$(basename "$GITWO_SOURCE")}"; }
 gitwo_web_url() { printf 'https://%s.localhost\n' "$(gitwo_web_name "$1")"; }

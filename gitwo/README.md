@@ -43,8 +43,8 @@ Gitwo worktrees are created in `../.gitwo-workspaces/<source-checkout-name>/`. S
 its development/test databases by default. It does not require an issue key,
 Jira, GitHub, a Git remote, or even prior `gitwo init`. Run
 `gitwo new feature` interactively to supply a name. Gitwo normalizes a
-human title into a short safe slug and creates `feature/improve-search-1`
-under a matching `improve-search-1` worktree. Repeating the name creates
+human title into a short safe slug and creates `feature/improve-search`
+under a matching `feature/improve-search` worktree. Repeating the name creates
 `-2`, `-3`, etc. `--no-setup` is an explicit Git-only diagnostic or
 experiment, not the default behavior. Rails setup requires the usual Ruby,
 mise, PostgreSQL and optional Redis/Compose prerequisites.
@@ -52,6 +52,29 @@ mise, PostgreSQL and optional Redis/Compose prerequisites.
 A personal `gitwo init --scope=local` stores team-independent settings
 outside Git; `--scope=team` optionally creates a reviewed shared YAML.
 The application is not rewritten as part of init.
+
+## Branch-based worktree paths (default)
+
+New worktrees use the full Git branch as their relative path. This is the
+implicit default even when no configuration file exists. To make it explicit:
+
+```yaml
+worktrees:
+  naming: branch
+```
+
+To retain the old flat naming policy, set `worktrees.naming: ticket` in your
+project YAML or use `GITWO_WORKTREE_NAMING=ticket` for one invocation. A branch such as
+`feature/ENG-42-fix-api` is created at exactly that relative path under the
+project workspace root. The first named workspace is unnumbered and later
+instances use `-2`, `-3`. Sequential develop experiments retain their
+explicit numbers. Use `gitwo checkout feature/ENG-42-fix-api` for exact
+selection, including legacy worktrees.
+
+Existing paths and resource names are preserved. Registered branch workspaces
+have their own bounded resource ID for databases, ports and state. Manual
+branch or directory renames are not supported; no data is migrated
+automatically. See [ADR 0001](../docs/adr/0001-branch-based-workspace-identity.md).
 
 ## Issue tracking
 

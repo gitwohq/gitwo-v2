@@ -12,7 +12,7 @@ if [[ "${1:-}" != --json ]]; then
   git -C "$GITWO_SOURCE" --no-pager worktree list
   exit 0
 fi
-git -C "$GITWO_SOURCE" worktree list --porcelain | GITWO_JSON_ROOT="$GITWO_ROOT" GITWO_JSON_SOURCE="$GITWO_SOURCE" GITWO_JSON_STATE="$GITWO_STATE" ruby -rjson -e '
+git -C "$GITWO_SOURCE" worktree list --porcelain | GITWO_JSON_ROOT="$GITWO_ROOT" GITWO_JSON_SOURCE="$GITWO_SOURCE" GITWO_JSON_STATE="$GITWO_STATE" GITWO_JSON_PROJECT="$GITWO_PROJECT_ID" ruby -rjson -rdigest -e '
     root=ENV.fetch("GITWO_JSON_ROOT")
     source=ENV.fetch("GITWO_JSON_SOURCE")
     state=ENV.fetch("GITWO_JSON_STATE")
@@ -25,9 +25,22 @@ git -C "$GITWO_SOURCE" worktree list --porcelain | GITWO_JSON_ROOT="$GITWO_ROOT"
       path=data["worktree"]
       next unless path
       slug=File.basename(path)
-      created=File.join(state,slug+".created-at")
+      relative=path.delete_prefix(root+"/")
+      id=slug
+      if path.start_with?(root+"/") && relative.include?("/")
+        candidate="w-"+Digest::SHA256.hexdigest(ENV.fetch("GITWO_JSON_PROJECT")+"\n"+path)[0,20]+"-id"
+        record=File.join(state,"identities",candidate+".identity")
+        if File.file?(record) && !File.symlink?(record) && !File.symlink?(File.dirname(record))
+          lines=File.readlines(record,chomp:true)
+          if lines.length==4 && lines[0]=="1" && lines[1]==path && lines[2]==relative
+            id=candidate
+            slug=relative
+          end
+        end
+      end
+      created=File.join(state,id+".created-at")
       timestamp=File.file?(created) && !File.symlink?(created) ? File.read(created).strip : nil
-      {"workspace"=>slug,"path"=>path,"branch"=>data["branch"]&.sub(%r{\Arefs/heads/}, ""),
+      {"workspace"=>slug,"resource_id"=>id,"path"=>path,"branch"=>data["branch"]&.sub(%r{\Arefs/heads/}, ""),
         "head"=>data["HEAD"],"base"=>path==source,"created_at"=>timestamp}
     end
     puts JSON.pretty_generate(list.compact)

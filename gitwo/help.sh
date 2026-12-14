@@ -64,7 +64,7 @@ Usage: gitwo new feature [NAME|ISSUE] [OPTIONS]
   --no-setup              Skip Rails setup explicitly (full setup is default)
   --offline               Use ticket key without contacting Jira
   --title TITLE           Override issue title (no lookup)
-  --instance N            Pick an explicit sequential suffix (develop starts at 1)
+  --instance N            Pick an explicit instance (branch layout starts at 1)
   --resume                Resume matching existing worktree
   --preview               Show branch/path without creating them
   --seed | --no-seed      Seed or skip seeds (defaults to schema-only unless configured)

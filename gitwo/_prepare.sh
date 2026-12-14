@@ -15,7 +15,7 @@ gitwo_up_prepare() {
   ticket="$(gitwo_issue_key_from_branch "$branch")"
   gitwo_verify_target "$target" "$branch"
 
-  slug="$(basename "$target")"
+  slug="$(gitwo_resource_id "$target")"
   gitwo_validate_workspace_identity "$target" "$branch"
   GITWO_PATH="$target"
   gitwo_compose_up "$target"
@@ -67,7 +67,7 @@ gitwo_up_prepare() {
     return 0
   fi
 
-  gitwo_warn "Workspace $(basename "$target") has incomplete Gitwo metadata; checking its existing DB"
+  gitwo_warn "Workspace $(gitwo_resource_id "$target") has incomplete Gitwo metadata; checking its existing DB"
   if [[ "$db_exists" == 1 ]]; then
     # init.sh validates database.yml, the connected database and core Rails tables.
     # When unregistered, it asks the user to type the exact DB name.
@@ -93,7 +93,7 @@ gitwo_up_prepare() {
   [[ "$GITWO_DB_DEV" == "$expected_dev" && "$GITWO_DB_TEST" == "$expected_test" ]] || gitwo_die 'Unexpected DB in generated workspace state'
   [[ "$(cat "$marker")" == "$expected_dev" ]] || gitwo_die 'Generated database marker does not match the workspace'
   gitwo_up_check_database_config "$target" "$expected_dev" "$expected_test"
-  gitwo_ok "Workspace ready: $(basename "$target")"
+  gitwo_ok "Workspace ready: $(gitwo_resource_id "$target")"
 }
 
 gitwo_up_check_database_config() {

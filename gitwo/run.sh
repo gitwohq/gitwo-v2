@@ -37,6 +37,7 @@ while [[ $# -gt 0 ]]; do
           ( "$1" =~ ^[A-Za-z][A-Za-z0-9]{1,14}-[0-9]+(-(feature|hotfix|bugfix))?(-[0-9]+)?$ ||
             "$1" =~ ^develop-[1-9][0-9]*$ ||
             "$1" =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*-[1-9][0-9]*$ ||
+            "$1" == feature/* || "$1" == bugfix/* || "$1" == hotfix/* || "$1" == experiment/* ||
             "$1" == /* ) ]]; then
         selector="$1"; shift
       else
@@ -130,7 +131,7 @@ case "$what" in
     fi
     gitwo_log "Development launcher: $launcher"
     if [[ "${GITWO_PROXY:-portless}" == portless ]]; then
-      [[ ! -e "$GITWO_STATE/runtime/$(basename "$target").portless-alias" ]] || gitwo_die 'Native Portless alias registered. Use bin/rails server or unregister the workspace proxy before gitwo up.'
+      [[ ! -e "$GITWO_STATE/runtime/$(gitwo_resource_id "$target").portless-alias" ]] || gitwo_die 'Native Portless alias registered. Use bin/rails server or unregister the workspace proxy before gitwo up.'
       gitwo_need portless
       node_major="$(node -p 'parseInt(process.versions.node.split(".")[0], 10)')"
       [[ "$node_major" -ge 24 ]] || gitwo_die "Portless requires Node.js >=24 (current: $(node -v)); set GITWO_PROXY=none for direct mode"

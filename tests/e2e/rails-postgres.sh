@@ -2,6 +2,9 @@
 # Exercise Gitwo with a freshly generated Rails application and a real local PostgreSQL service.
 # This fixture does not require a third-party issue tracker or any production credentials.
 set -euo pipefail
+# Retain explicit coverage of historical resource names and storage.
+# The final isolation scenario runs the actual default with no ENV override.
+export GITWO_WORKTREE_NAMING=ticket
 
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 work="$(mktemp -d "${RUNNER_TEMP:-/tmp}/gitwo-rails-e2e.XXXXXXXX")"
@@ -582,4 +585,31 @@ grep -Fq "ENV.fetch(\"GITWO_DB_TEST\", \"gitwo_fixture_${generated_database_slug
 "$cli" status "$generated_name" --json > "$work/generated-status.json"
 ruby -rjson -e 'x=JSON.parse(File.read(ARGV.fetch(0))); abort x.inspect unless x["test_db_check"]=="connected" && x["bootstrap"]=="ready"' "$work/generated-status.json"
 
+# Exercise the branch layout through real Rails/PG on each existing backend.
+(
+  unset GITWO_WORKTREE_NAMING
+  branch_one=feature/branch-layout-fixture
+  branch_two=feature/branch-layout-fixture-2
+  first_branch="$("$cli" new feature "Branch layout fixture" --no-seed 2>"$work/branch-layout-first.log")" || {
+    tail -100 "$work/branch-layout-first.log" >&2; exit 1
+  }
+  second_branch="$("$cli" new feature "Branch layout fixture" --no-seed 2>"$work/branch-layout-second.log")" || {
+    tail -100 "$work/branch-layout-second.log" >&2; exit 1
+  }
+  [[ "$first_branch" == */"$branch_one" && "$second_branch" == */"$branch_two" ]]
+  [[ "$("$cli" checkout "$branch_one")" == "$first_branch" ]]
+  id_one="$("$cli" list --json | ruby -rjson -e 'puts JSON.parse(STDIN.read).find { |r| r["branch"]==ARGV[0] }.fetch("resource_id")' "$branch_one")"
+  id_two="$("$cli" list --json | ruby -rjson -e 'puts JSON.parse(STDIN.read).find { |r| r["branch"]==ARGV[0] }.fetch("resource_id")' "$branch_two")"
+  [[ "$id_one" =~ ^w-[0-9a-f]{20}-id$ && "$id_two" =~ ^w-[0-9a-f]{20}-id$ && "$id_one" != "$id_two" ]]
+  db_one="gitwo_fixture_${id_one//-/_}_development"
+  db_two="gitwo_fixture_${id_two//-/_}_development"
+  fixture_psql "$id_one" -d "$db_one" -qc "INSERT INTO widgets (name, created_at, updated_at) VALUES ('branch-isolation', NOW(), NOW())"
+  [[ "$(fixture_psql "$id_one" -d "$db_one" -Atqc "SELECT COUNT(*) FROM widgets WHERE name='branch-isolation'")" == 1 ]]
+  [[ "$(fixture_psql "$id_two" -d "$db_two" -Atqc "SELECT COUNT(*) FROM widgets WHERE name='branch-isolation'")" == 0 ]]
+  "$cli" run "$branch_two" rails runner 'abort if Widget.exists?(name: "branch-isolation")'
+  "$cli" status "$branch_two" --json > "$work/branch-layout-status.json"
+  ruby -rjson -e 'x=JSON.parse(File.read(ARGV.fetch(0))); abort x.inspect unless x["test_db_check"]=="connected" && x["bootstrap"]=="ready"' "$work/branch-layout-status.json"
+  "$cli" down "$branch_one"
+  "$cli" down "$branch_two"
+)
 printf '[PASS] Rails+PostgreSQL+Redis E2E: verified dev/test DBs, ignored config generation, worktrees, native tests, direnv, seeds, dumps, Puma, Compose\n'

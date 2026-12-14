@@ -20,6 +20,8 @@ storage:
 branches:
   feature_base: origin/main
   hotfix_base: origin/main
+worktrees:
+  naming: branch # Default. Use ticket to retain legacy flat paths.
 database:
   host: localhost
   port: 5432

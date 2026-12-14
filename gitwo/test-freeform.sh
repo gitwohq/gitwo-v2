@@ -22,9 +22,11 @@ cd "$tmp/project"
 
 # Zero-configuration creation is possible before running gitwo init at all.
 [[ -z "$(git remote)" ]]
-zero="$(gitwo new feature 'Zero config' --no-setup)"
-[[ "$(basename "$zero")" == zero-config-1 ]]
-[[ "$(git -C "$zero" branch --show-current)" == feature/zero-config-1 ]]
+zero="$(unset GITWO_WORKTREE_NAMING; gitwo new feature 'Zero config' --no-setup)"
+[[ "$zero" == */feature/zero-config ]]
+[[ "$(git -C "$zero" branch --show-current)" == feature/zero-config ]]
+# Retain the legacy fixture assertions below, even when run independently.
+export GITWO_WORKTREE_NAMING=ticket
 [[ ! -e gitwo.yml ]]
 [[ -z "$(git status --porcelain --untracked-files=all)" ]]
 
@@ -48,6 +50,7 @@ first="$(gitwo new feature 'Improve search' --no-setup)"
 [[ "$first" == "$tmp/.gitwo-workspaces/project/improve-search-1" ]]
 [[ "$(git -C "$first" branch --show-current)" == feature/improve-search-1 ]]
 [[ "$(gitwo checkout improve-search-1)" == "$first" ]]
+[[ "$(gitwo checkout feature/improve-search-1)" == "$first" ]]
 # Headless launcher discovery must not allocate ports or start any services.
 gitwo up improve-search-1 --dry-run --json > "$tmp/up-plan.json"
 ruby -rjson -e '

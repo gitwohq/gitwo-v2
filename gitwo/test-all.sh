@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Existing fixture assertions deliberately exercise legacy layout compatibility.
+# test-universal also unsets this override to exercise the production default.
+export GITWO_WORKTREE_NAMING=ticket
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 for script in "$here"/*.sh "$here"/adapters/*.sh; do bash -n "$script"; done
 for script in "$here"/*.rb; do ruby -c "$script" >/dev/null; done

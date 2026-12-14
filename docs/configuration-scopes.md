@@ -50,6 +50,21 @@ filenames and Dev Container profiles. `gitwo init` does not run an application's
 Compose files or launch Dev Containers. Selecting `services.backend: compose`
 uses Gitwo-owned infrastructure only.
 
+## Worktree naming
+
+New worktrees default to the exact Git branch relative to the workspace root,
+for example `feature/ENG-123-fix-api`. The first instance has no numeric suffix;
+subsequent instances use `-2`, `-3`, etc. Existing worktrees and their resources
+are not renamed. To retain legacy flat paths for newly created worktrees, use:
+
+```yaml
+worktrees:
+  naming: ticket
+```
+
+An explicit `GITWO_WORKTREE_NAMING=ticket` overrides the YAML for one invocation.
+See [ADR 0001](adr/0001-branch-based-workspace-identity.md).
+
 ## Team mode
 
 ```sh
