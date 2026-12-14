@@ -54,9 +54,9 @@ branch="$(git -C "$target" branch --show-current)"
 gitwo_verify_target "$target" "$branch"
 gitwo_validate_workspace_identity "$target" "$branch"
 gitwo_load_state "$target"
-marker="$GITWO_STATE/$(basename "$target").db-ready"
+marker="$GITWO_STATE/$(gitwo_resource_id "$target").db-ready"
 [[ -f "$marker" && ! -L "$marker" && "$(cat "$marker")" == "$GITWO_DB_DEV" ]] || gitwo_die 'Workspace database has not been registered; run gitwo setup first'
-[[ -f "$GITWO_STATE/$(basename "$target").bootstrap-status" && "$(cat "$GITWO_STATE/$(basename "$target").bootstrap-status")" == ready ]] || gitwo_die 'Workspace database bootstrap is not ready'
+[[ -f "$GITWO_STATE/$(gitwo_resource_id "$target").bootstrap-status" && "$(cat "$GITWO_STATE/$(gitwo_resource_id "$target").bootstrap-status")" == ready ]] || gitwo_die 'Workspace database bootstrap is not ready'
 if [[ "$action" == init ]]; then gitwo_compose_up "$target"; fi
 gitwo_db_settings
 

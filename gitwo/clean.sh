@@ -29,7 +29,7 @@ workspace_exists() {
   local item="$1" path
   while IFS= read -r path; do
     [[ -n "$path" ]] || continue
-    [[ "$(basename "$path")" != "$item" ]] || return 0
+    [[ "$(gitwo_resource_id "$path")" != "$item" ]] || return 0
   done <<< "$active"
   return 1
 }

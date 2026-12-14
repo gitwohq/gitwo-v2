@@ -302,7 +302,7 @@ if [[ "$resume" == no ]]; then
   else
     gitwo_record_instance "$ticket" "$type" "$instance"
   fi
-  created_marker="$GITWO_STATE/$(basename "$target").created-at"
+  created_marker="$GITWO_STATE/$(gitwo_resource_id "$target").created-at"
   [[ ! -e "$created_marker" && ! -L "$created_marker" ]] || gitwo_die "Existing creation marker for new workspace: $created_marker"
   (umask 077; date -u '+%Y-%m-%dT%H:%M:%SZ' > "$created_marker")
 fi
