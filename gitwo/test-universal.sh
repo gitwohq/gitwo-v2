@@ -35,6 +35,17 @@ for project in alpha beta; do
   numbered="$(gitwo new feature ENG-42 --instance 1 --no-setup)"
   [[ "$(basename "$numbered")" == eng-42-feature-1 ]]
   [[ "$(gitwo new feature ENG-42 --instance 1 --resume --no-setup)" == "$numbered" ]]
+  [[ "$(gitwo checkout "feature/ENG-42-fix-$project")" == "$tmp/work/.gitwo-workspaces/$project/eng-42-feature" ]]
+  numbered_branch="$(git -C "$numbered" branch --show-current)"
+  [[ "$(gitwo checkout "$numbered_branch")" == "$numbered" ]]
+  if gitwo checkout "feature/ENG-42-does-not-exist" >/dev/null 2>&1; then
+    echo "Missing exact branch unexpectedly resolved" >&2; exit 1
+  fi
+  git worktree add -q -b "feature/ENG-99-foreign" "$tmp/work/$project-foreign" main
+  if gitwo checkout "feature/ENG-99-foreign" >/dev/null 2>&1; then
+    echo "Unmanaged branch worktree unexpectedly accepted" >&2; exit 1
+  fi
+  git worktree remove "$tmp/work/$project-foreign"
   if gitwo new feature ENG-42 --instance 1 --resume --offline --no-setup > "$tmp/invalid-resume.out" 2> "$tmp/invalid-resume.err"; then
     echo 'Explicit --offline unexpectedly accepted with --resume' >&2; exit 1
   fi

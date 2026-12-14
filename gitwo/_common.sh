@@ -330,6 +330,29 @@ gitwo_choose_workspace() {
   printf '%s\n' "${paths[response-1]}"
 }
 
+# Resolve the exact Git branch, never a title slug or an issue guess.
+# The NUL-delimited inventory preserves paths containing spaces.
+gitwo_resolve_branch() {
+  local branch="$1" field path='' match='' count=0
+  git check-ref-format --branch "$branch" >/dev/null 2>&1 || gitwo_die "Invalid branch selector: $branch"
+  while IFS= read -r -d '' field; do
+    case "$field" in
+      worktree\ *) path="${field#worktree }" ;;
+      branch\ *)
+        if [[ "$field" == "branch refs/heads/$branch" ]]; then
+          match="$path"
+          count=$((count + 1))
+        fi ;;
+    esac
+  done < <(git -C "$GITWO_SOURCE" worktree list --porcelain -z)
+  [[ "$count" == 1 ]] || gitwo_die "Expected one local worktree for branch $branch; found $count"
+  [[ "$match" != "$GITWO_SOURCE" && "${match%/*}" == "$GITWO_ROOT" ]] ||
+    gitwo_die "Branch is not in the managed Gitwo workspace root: $branch"
+  gitwo_verify_target "$match" "$branch"
+  gitwo_validate_workspace_identity "$match" "$branch"
+  printf '%s\n' "$match"
+}
+
 gitwo_resolve_path() {
   local input="${1:-}" path='' matching='' n=0 p br ticket instance='' selector_type='' prefix
   if [[ -z "$input" ]]; then
@@ -342,6 +365,9 @@ gitwo_resolve_path() {
     fi
   elif [[ "$input" == /* ]]; then
     path="$input"
+  elif [[ "$input" == feature/* || "$input" == bugfix/* || "$input" == hotfix/* || "$input" == experiment/* ]]; then
+    gitwo_resolve_branch "$input"
+    return $?
   else
     gitwo_need ruby
     if [[ "$input" =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*-[1-9][0-9]*$ && -d "$GITWO_ROOT/$input" &&

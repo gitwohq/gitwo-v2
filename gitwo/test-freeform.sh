@@ -48,6 +48,7 @@ first="$(gitwo new feature 'Improve search' --no-setup)"
 [[ "$first" == "$tmp/.gitwo-workspaces/project/improve-search-1" ]]
 [[ "$(git -C "$first" branch --show-current)" == feature/improve-search-1 ]]
 [[ "$(gitwo checkout improve-search-1)" == "$first" ]]
+[[ "$(gitwo checkout feature/improve-search-1)" == "$first" ]]
 # Headless launcher discovery must not allocate ports or start any services.
 gitwo up improve-search-1 --dry-run --json > "$tmp/up-plan.json"
 ruby -rjson -e '
