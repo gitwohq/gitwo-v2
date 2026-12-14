@@ -67,7 +67,7 @@ gitwo_config_load() {
   done <<< "$settings"
 }
 gitwo_config_load
-GITWO_WORKTREE_NAMING="${GITWO_WORKTREE_NAMING:-ticket}"
+GITWO_WORKTREE_NAMING="${GITWO_WORKTREE_NAMING:-branch}"
 case "$GITWO_WORKTREE_NAMING" in ticket|branch) ;; *) gitwo_die 'Invalid worktrees.naming' ;; esac
 export GITWO_WORKTREE_NAMING
 GITWO_FEATURE_BASE="${GITWO_FEATURE_BASE:-origin/$(git -C "$GITWO_SOURCE" branch --show-current)}"

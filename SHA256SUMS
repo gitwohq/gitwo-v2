@@ -10,7 +10,7 @@ d7c35aee4fff5546ae7583647f86b5f6a3528c91a399b36dd0d7e08af8462790  ./docs/configu
 3692782244dd7ecab5b0c42b06ac2f1ed5f38504cec39ee88053b46fea29048d  ./docs/team-onboarding.md
 c27a9faec8da2d8098f5a7b3ff82b60ebb455b08b92249340c058d049dea2bca  ./docs/workspace-activation.md
 98b7c6f4208fce87df7f1941ad1f4dd7c4d99f4275b0a1233bda41bf1291b962  ./gitwo/_adapter.sh
-3f7054427637884b54a5b175d046573521407897cddec2d2bc67a409bc55a4c8  ./gitwo/_common.sh
+62c57f5b6476ed104f487babf334fc328bb2646fc35a16b66c6349b75bcbe637  ./gitwo/_common.sh
 af51a31e2f0618aa4c0b099dcc3f484faf1d967b4efe9f0f93b728aaaa94e0f7  ./gitwo/_dumps.sh
 01affd4cffe294c95fd5166b9c45f27944af1d1f6c3670071741138ec1adc4be  ./gitwo/_launcher.sh
 da0f9d1dbc85c42974dd7b2f2646c374c71e11fd3b4620631853df902989f4d1  ./gitwo/_lifecycle.sh
@@ -28,10 +28,10 @@ e4e7b8e04644ff33902a01d7254e930465d0b1e050038b4551dad95bcf943ed1  ./gitwo/base.s
 0af964a6294c720144a00f9f60c648bab68960ca5609ebc05d7605afb4504b88  ./gitwo/checkout.sh
 a285cde9f03b784e5eb12433f58577cab5032f66054fad92173c6272ff97783e  ./gitwo/clean.sh
 027773ba5fc9f1fee3c6bc1e1e345e8070ba6de05965b764fd04201b46bd05df  ./gitwo/config-location.rb
-98eba02d545bb585b6655239ea90e5bb64844b79b6707598b8fff8cfc06e2386  ./gitwo/config.example.yml
+7e792b248f5df3d1b1e211839f7f6ab412fd73c1119ae7cf31667e590bb404eb  ./gitwo/config.example.yml
 ba3bdfd7f731a1800a2b078c8628be4de2efd8f52e3ee6bdba0fa37f706b600e  ./gitwo/config.rb
 ceaba5052a9195bd2b46e3b106de66b6fe14c29d016e9197ce906cce3639727f  ./gitwo/config.sh
-2ccb1cf420bbc8dc8c4fc5019fa67fb312c58079224c9ab1e7c188d323058aed  ./gitwo/detect.rb
+c032f21531dc84bb67c221b2d102a21e4a9f514099cd587bd60d434facca3017  ./gitwo/detect.rb
 c53e25181a406f1f346eb187e503fefbaf2f78d1ebdbe61907071332efff58f0  ./gitwo/detect.sh
 ebb231dbc71212d6f94ac09cb761e35352d30a7955982479aa818fa3a0b7c400  ./gitwo/direnv.sh
 c9833ef850e93438d5f503852f7dbb00485f607a1d77fb00c6423671604b8fd2  ./gitwo/docs/compatibility.md
@@ -58,7 +58,7 @@ cc5563357938e10ee98ee2243333319d8921e6019bd299803fe5025b1e33d209  ./gitwo/provid
 8e6de22d492900627fc71c40eb7fb1a0fa57eecd4bf438d893e2eac51f5f1a7b  ./gitwo/provider.rb
 426420871048afcd97eaf570ffe2d648346b074b15aeeeab6317cf7a57f3ba3d  ./gitwo/proxy.sh
 ed80729f0a9c0fc359779d41dca81b9aa05e0284f35ca1efc47a1d0ffe5483c9  ./gitwo/rails-config.rb
-848989f0c0e69164b00f34400ff71ebaf4e9c10c227d45a2951d3474ac9dc775  ./gitwo/README.md
+d00cbc98e86393ba95ddc02f41956d10b65656500a2e796cdcc27db3be9a64bd  ./gitwo/README.md
 53d0644fe705af0860b654fba793d3b466caef2f509e8d8e5e257429bb905e21  ./gitwo/redis.sh
 d5854c31150465e4e0a14a2f62eb9e9cba6c0a842cf8a6d17388c07d815e48dc  ./gitwo/remove.sh
 0e47765acc98a1b9fec43ef74ba8026dda3601c51ee9f7b660abdb35890ecb23  ./gitwo/repair.sh
@@ -69,7 +69,7 @@ b132f931c5560d5a3b26b62c31d4325aa0428f6e0eaaa5b7269a3c67a62c7779  ./gitwo/setup.
 e523563bd6dbe19e9b8d4084c70de60513f0f52aa774f4d59d65c967a923eda8  ./gitwo/status.sh
 3f528ed9dac2d9a8d9b38c9a1fb03672be312c2f92de16d613f0a5555e7d4b6a  ./gitwo/supervisor.rb
 a7076773f388951128ad5b45adfec79b3c3b5655747da38c145f3a0973417375  ./gitwo/team-onboard.rb
-2ae30049e1cc08f184707a486a8d87b6ff0ba57241289bf88f24885bc3c52698  ./gitwo/test-all.sh
+709916ff3f09d5d2590be2fc97740d1990cc06a1183d7866e6747af2ef5b670f  ./gitwo/test-all.sh
 873fc209d2f7299262a5e9fe2db57807e2a28bb9e36b3bcb13e8e1e9c8dd9350  ./gitwo/test-application-env.sh
 084a95e3868c0d0d012f3da32c36df7c0c820901b0c3c58030b98f920fdf5ff8  ./gitwo/test-freeform.sh
 06f9ae684fa0ef98ab1ad6c09d55a388929cd740cf88b635b7a98acbf4a5136c  ./gitwo/test-frontend-detection.rb
@@ -84,7 +84,7 @@ d3fefdb4c7fe0d2b8694c4aa93d8725805edb910cd5420f69b72979db0cd2ab1  ./gitwo/test-s
 1227d6f66102d220e5c3a94c00feeb04def743646c3d5c7d3cb2b4796e5ec0ac  ./gitwo/test-supervisor.rb
 0f7a78f7c6bdcdc8f09e5ba82853697378d943a7c69001f38e18854b2bf8230e  ./gitwo/test-team-onboard.sh
 4a6968a58ef6f3e3b7a5d66860cc216c8968acfc8225001a53df6239584d8bf6  ./gitwo/test-testing.sh
-f2eb1c13172abce3f22884bc0560a423aca78aedba9d7de237eff0e70d8f5f19  ./gitwo/test-universal.sh
+107daf21a26754c52416ffbf8cc3d6041825e532cf4c6ae203feabb830633b1d  ./gitwo/test-universal.sh
 d5316d2eeec13c71dc7fe67c94963469e9fb436403e6164abbba5a9da4c11dad  ./gitwo/test-workspace-env.sh
 14144922f7a7d428e90c569dff80aa2fe43c721d1c6972dc9c72cc14718addda  ./gitwo/VERSION
 72ff793709d90bfd2c978a5bfdcf5d206af02fc414c8e07ef9331c7107a958a8  ./gitwo/workspace-env.sh
@@ -96,5 +96,5 @@ d7be6d30cd8f218b5acf1526d704948faad3001fdd036ffbb4cec915fbb7fb2e  ./scripts/pack
 3c7777cf06f16a1acc80f39a8b201e64dc19c66c05ee34985c065fbc1ffe9f37  ./SECURITY.md
 09349858c2085896575b3cec80a0e7a23f183debf66b47b6e24cc4def05b9196  ./test-installer.sh
 8d2f8b23f78c60e887768876ce4f4716c9aa6a5ed3f49247a39896d0feaba81f  ./tests/check-dependencies.sh
-28ef2189852ea4f905f675219d8aaa84c252a3c3a8986d9e3911e22ee0ef1d51  ./tests/e2e/rails-postgres.sh
+577cabc5c1715773310eef3a013016c4f1f593d4d237135f4194e44cdce3608f  ./tests/e2e/rails-postgres.sh
 1b4d7ebdd5ffc2ffc1a0bcc1e481fbbfdfaf664da056e96f38fbb27af616c6ff  ./tests/test-release-package.sh

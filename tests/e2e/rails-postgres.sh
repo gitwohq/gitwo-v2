@@ -2,6 +2,9 @@
 # Exercise Gitwo with a freshly generated Rails application and a real local PostgreSQL service.
 # This fixture does not require a third-party issue tracker or any production credentials.
 set -euo pipefail
+# Retain explicit coverage of historical resource names and storage.
+# The final isolation scenario runs the actual default with no ENV override.
+export GITWO_WORKTREE_NAMING=ticket
 
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 work="$(mktemp -d "${RUNNER_TEMP:-/tmp}/gitwo-rails-e2e.XXXXXXXX")"
@@ -584,7 +587,7 @@ ruby -rjson -e 'x=JSON.parse(File.read(ARGV.fetch(0))); abort x.inspect unless x
 
 # Exercise the branch layout through real Rails/PG on each existing backend.
 (
-  export GITWO_WORKTREE_NAMING=branch
+  unset GITWO_WORKTREE_NAMING
   branch_one=feature/branch-layout-fixture
   branch_two=feature/branch-layout-fixture-2
   first_branch="$("$cli" new feature "Branch layout fixture" --no-seed 2>"$work/branch-layout-first.log")" || {

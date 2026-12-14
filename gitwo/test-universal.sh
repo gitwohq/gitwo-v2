@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Regression test of independent projects using real temporary Git repositories.
 set -euo pipefail
+# Exercise both policies, independent of the caller's environment.
+export GITWO_WORKTREE_NAMING=ticket
 source_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/gitwo-projects.XXXXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
@@ -27,6 +29,7 @@ for project in alpha beta; do
   cd "$tmp/work/$project"
   gitwo init --scope=team --yes > /dev/null
   [[ -s gitwo.yml ]]
+  [[ "$(ruby -ryaml -e 'puts YAML.load_file("gitwo.yml").dig("worktrees", "naming")')" == branch ]]
   [[ "$(ruby -ryaml -e 'puts YAML.load_file("gitwo.yml").dig("issues", "provider")')" == none ]]
   [[ "$(ruby -ryaml -e 'puts YAML.load_file("gitwo.yml").dig("database", "bootstrap")')" == schema ]]
   gitwo config validate >/dev/null
@@ -84,9 +87,9 @@ wait "$pid_a"; wait "$pid_b"
 [[ -d "$tmp/work/.gitwo-workspaces/alpha/develop-2" && -d "$tmp/work/.gitwo-workspaces/alpha/develop-3" ]]
 # Preserve a freeform workspace created before a naming policy switch.
 legacy_freeform="$(gitwo new feature 'Legacy resume' --no-setup)"
-# New branch naming is opt-in until isolated Rails/Compose E2E passes.
+# Newly initialized configuration defaults to branch paths.
 (
-  export GITWO_WORKTREE_NAMING=branch
+  unset GITWO_WORKTREE_NAMING
   cd "$tmp/work/alpha"
   root="$(pwd -P)/../.gitwo-workspaces/alpha"
   root="$(cd "$(dirname "$root")" && pwd -P)/alpha"
@@ -129,5 +132,9 @@ legacy_freeform="$(gitwo new feature 'Legacy resume' --no-setup)"
   fi
   [[ -z "$(git branch --list 'feature/ENG-78-*' 'bugfix/ENG-79-*')" ]]
   gitwo clean --json | ruby -rjson -e 'abort unless JSON.parse(STDIN.read)["orphaned_workspace_metadata"].empty?'
+  # Existing config without the optional naming key also uses the default.
+  ruby -ryaml -e 'p=ARGV.fetch(0); y=YAML.safe_load_file(p); y.delete("worktrees"); File.write(p,YAML.dump(y))' gitwo.yml
+  fallback="$(gitwo new feature ENG-80 --title 'Default path' --no-setup)"
+  [[ "$fallback" == "$root/feature/ENG-80-default-path" ]]
 )
 printf '[PASS] two project roots, independent metadata and worktrees, idempotent init, concurrency\n'
