@@ -323,6 +323,8 @@ if [[ "$resume" == no ]]; then
   (umask 077; date -u '+%Y-%m-%dT%H:%M:%SZ' > "$created_marker")
 fi
 if [[ "$setup" == yes ]]; then
+  selector="$branch"
+  if [[ "${target%/*}" == "$GITWO_ROOT" ]]; then selector="$(basename "$target")"; fi
   args=("$target")
   [[ "$db" == dump ]] || args+=("--db=$db")
   [[ "$tests" == yes ]] && args+=(--test)
@@ -336,14 +338,14 @@ if [[ "$setup" == yes ]]; then
   # Rails remains isolated through gitwo run even without native direnv setup.
   if [[ -e "$target/.envrc" || -L "$target/.envrc" ]]; then
     gitwo_log 'Existing application .envrc preserved. No Gitwo activation file generated.'
-    gitwo_log "Use: gitwo run $branch rails <command> (isolated DB)"
+    gitwo_log "Use: gitwo run $selector rails <command> (isolated DB)"
     gitwo_log 'Native bin/rails isolation has not been verified by Gitwo.'
   elif [[ -e "$GITWO_SOURCE/.envrc" || -L "$GITWO_SOURCE/.envrc" ]]; then
     gitwo_warn 'Application .envrc exists in the primary checkout but was not transferable. Not generating a replacement.'
-    gitwo_log "Use: gitwo run $branch rails <command> (isolated DB)"
+    gitwo_log "Use: gitwo run $selector rails <command> (isolated DB)"
   elif ! "$GITWO_DIR/workspace-env.sh" init "$target" >&2; then
     gitwo_warn 'Rails workspace is ready through gitwo run, but native bin/rails isolation was not verified.'
-    gitwo_log "Use: gitwo run $branch rails <command> (isolated DB)"
+    gitwo_log "Use: gitwo run $selector rails <command> (isolated DB)"
     gitwo_log 'Optional native activation: gitwo workspace env integrate --dry-run'
   fi
 else
