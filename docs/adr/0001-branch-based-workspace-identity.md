@@ -4,7 +4,7 @@ Status: Accepted design. Branch layout is the default in the draft implementatio
 
 ## Context
 
-The current issue workspace path (e.g. rcam-5303-feature) omits the branch's
+The current issue workspace path (e.g. eng-123-feature) omits the branch's
 title and reverses its type. Developers must translate a GitHub PR head into a
 local name. Freeform workspaces also omit the branch namespace. At present
 basename(path) is additionally a resource identifier for state, databases,
@@ -13,9 +13,13 @@ the path would break those contracts and can cross-wire isolated resources.
 
 ## Decision
 
+Public documentation, tests, fixtures and commit/PR examples must use fictional,
+project-neutral identifiers (e.g. ENG-123, example-app, example.invalid).
+Never use real customer or employer project names, ticket keys or repository names.
+
 - For newly created workspaces the default is worktrees.naming: branch.
   Preserve the full Git branch relative to the project workspace root, including
-  slash-separated components and case. For example, feature/RCAM-5303-fix-api.
+  slash-separated components and case. For example, feature/ENG-123-fix-api.
 - Support ticket as the legacy policy; branch-flat is an optional later policy
   only if its escaping and collision behavior is unambiguous. Do not implement
   arbitrary executable templates.
