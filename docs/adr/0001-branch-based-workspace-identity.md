@@ -1,8 +1,6 @@
 # ADR 0001: Branch-based workspace paths and stable resource identity
 
-Status: Accepted design; rollout in progress. This first change implements exact
-branch selectors only. The existing filesystem layout and counters remain in
-effect until the migration and isolation acceptance tests pass.
+Status: Accepted design; rollout in progress. Exact branch selectors and the opt-in branch layout are implemented in this PR. The legacy layout remains the default until isolation acceptance tests pass.
 
 ## Context
 
@@ -29,8 +27,7 @@ the path would break those contracts and can cross-wire isolated resources.
   by reconstructing a path or parsing an issue. Existing selectors remain valid.
   A missing branch must fail rather than fall back to a similar ticket.
 - Separate the public branch/path from immutable, project-scoped workspace ID.
-  Allocate a bounded lowercase safe ID and persist its ownership before
-  provisioning. Derive PostgreSQL names, runtime state, ports, Compose project
+  Allocate a bounded lowercase safe ID using the project and creation path, and persist its versioned ownership record before provisioning. The path remains immutable for this version. Derive PostgreSQL names, runtime state, ports, Compose project
   names, readiness files and DNS labels from that ID, not basename(path).
   Check both project and workspace ownership before destructive operations.
 - Legacy workspaces keep their resource names and physical paths. Adopt their

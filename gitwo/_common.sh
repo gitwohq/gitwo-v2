@@ -162,6 +162,7 @@ gitwo_validate_workspace_identity() {
     gitwo_resource_id "$path" >/dev/null || gitwo_die 'Unregistered branch workspace'
     return 0
   fi
+  [[ "${path%/*}" == "$GITWO_ROOT" ]] || gitwo_die 'Workspace path does not match its branch'
   if [[ "$branch" =~ ^experiment/develop-([1-9][0-9]*)$ ]]; then
     [[ "$name" == "develop-${BASH_REMATCH[1]}" ]] || gitwo_die "Invalid develop workspace: $name ($branch)"
     return 0
@@ -251,12 +252,18 @@ gitwo_next_feature_instance() {
   printf '%s\n' "$((max + 1))"
 }
 gitwo_record_feature_instance() {
-  local name="$1" instance="$2" counter="$GITWO_STATE/counters/freeform-$1"
+  local name="$1" instance="$2" counter="$GITWO_STATE/counters/freeform-$1" previous=0
   gitwo_validate_feature_name "$name"
   [[ "$instance" =~ ^[1-9][0-9]*$ ]] || gitwo_die 'Invalid feature instance'
   mkdir -p "$GITWO_STATE/counters"
   chmod 700 "$GITWO_STATE" "$GITWO_STATE/counters"
-  (umask 077; printf '%s\n' "$instance" > "$counter")
+  if [[ -f "$counter" ]]; then
+    previous="$(cat "$counter")"
+    [[ "$previous" =~ ^[0-9]+$ ]] || gitwo_die 'Invalid feature counter'
+  fi
+  if (( instance > previous )); then
+    (umask 077; printf '%s\n' "$instance" > "$counter")
+  fi
 }
 gitwo_next_develop_instance() {
   local path number max=0 counter="$GITWO_STATE/counters/develop" stored branch
@@ -278,10 +285,16 @@ gitwo_next_develop_instance() {
   printf '%s\n' "$((max + 1))"
 }
 gitwo_record_develop_instance() {
-  local instance="$1" file="$GITWO_STATE/counters/develop"
+  local instance="$1" file="$GITWO_STATE/counters/develop" previous=0
   mkdir -p "$GITWO_STATE/counters"
   chmod 700 "$GITWO_STATE" "$GITWO_STATE/counters"
-  (umask 077; printf '%s\n' "$instance" > "$file")
+  if [[ -f "$file" ]]; then
+    previous="$(cat "$file")"
+    [[ "$previous" =~ ^[0-9]+$ ]] || gitwo_die 'Invalid develop counter'
+  fi
+  if (( instance > previous )); then
+    (umask 077; printf '%s\n' "$instance" > "$file")
+  fi
 }
 gitwo_record_instance() {
   local ticket="$1" type="$2" instance="$3" counter previous=-1
@@ -527,8 +540,9 @@ gitwo_resource_id() {
   fi
 }
 gitwo_expected_db_name() {
-  local db_slug
-  db_slug="$(gitwo_resource_id "$1" | tr '[:lower:]-' '[:lower:]_')"
+  local db_slug id
+  id="$(gitwo_resource_id "$1")" || gitwo_die 'Cannot resolve workspace resource ID'
+  db_slug="$(printf %s "$id" | tr '[:lower:]-' '[:lower:]_')"
   local db="${GITWO_DB_PREFIX}_${db_slug}_${2}"
   [[ ${#db} -le 63 && "$db" =~ ^[a-z][a-z0-9_]+_(development|test)$ ]] || gitwo_die "Unsafe or too-long PostgreSQL DB name: $db"
   printf '%s\n' "$db"

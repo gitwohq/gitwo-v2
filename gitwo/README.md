@@ -53,6 +53,28 @@ A personal `gitwo init --scope=local` stores team-independent settings
 outside Git; `--scope=team` optionally creates a reviewed shared YAML.
 The application is not rewritten as part of init.
 
+## Branch-based worktree paths (opt-in)
+
+The branch layout is available for early testing before it becomes the default.
+In your project configuration:
+
+```yaml
+worktrees:
+  naming: branch
+```
+
+Or use `GITWO_WORKTREE_NAMING=branch` for one invocation. A branch such as
+`feature/ENG-42-fix-api` is created at exactly that relative path under the
+project workspace root. The first named workspace is unnumbered and later
+instances use `-2`, `-3`. Sequential develop experiments retain their
+explicit numbers. Use `gitwo checkout feature/ENG-42-fix-api` for exact
+selection, including legacy worktrees.
+
+Existing paths and resource names are preserved. Registered branch workspaces
+have their own bounded resource ID for databases, ports and state. Manual
+branch or directory renames are not supported; no data is migrated
+automatically. See [ADR 0001](../docs/adr/0001-branch-based-workspace-identity.md).
+
 ## Issue tracking
 
 `issues.provider: jira` supports key lookup and Jira REST v3. Use private `~/.config/gitwo/credentials/<profile>/jira.env` (0600) or environment variables. `issues.credential` selects a nonsecret credential profile.

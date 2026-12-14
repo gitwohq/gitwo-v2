@@ -26,10 +26,17 @@ gitwo_check_source
 # Gitworktree authoritative inventory. Do not rely on filesystem naming alone.
 active="$(git -C "$GITWO_SOURCE" worktree list --porcelain | sed -n 's/^worktree //p')"
 workspace_exists() {
-  local item="$1" path
+  local item="$1" path relative id
   while IFS= read -r path; do
     [[ -n "$path" ]] || continue
-    [[ "$(gitwo_resource_id "$path")" != "$item" ]] || return 0
+    relative="${path#"$GITWO_ROOT/"}"
+    if [[ "$path" == "$GITWO_ROOT/"* && "$relative" == */* ]]; then
+      # Even corrupt registration must not make an active worktree look orphaned.
+      id="$(gitwo_branch_identity_key "$path")" || return 0
+    else
+      id="$(basename "$path")"
+    fi
+    [[ "$id" != "$item" ]] || return 0
   done <<< "$active"
   return 1
 }

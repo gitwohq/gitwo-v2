@@ -272,7 +272,8 @@ new_error() {
       # Preserve the exact issue/name and numbered instance in recovery hints.
       printf -v quoted_issue '%q' "$issue"
       retry_command="$GITWO_DIR/new.sh $type $quoted_issue"
-      [[ -z "$instance" || "$instance" == 0 ]] || retry_command+=" --instance $instance"
+      recovery_instance="${identity_instance:-$instance}"
+      [[ -z "$recovery_instance" || "$recovery_instance" == 0 ]] || retry_command+=" --instance $recovery_instance"
       gitwo_warn "Workspace preserved after failure. Retry with: $retry_command --resume"
     fi
   fi
