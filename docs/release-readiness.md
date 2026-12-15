@@ -53,7 +53,8 @@ That evidence applies to that commit, not to future release preparation changes.
 Real macOS fixture acceptance demonstrated native and OrbStack Compose
 PostgreSQL/Redis isolation, direnv, Minitest, volume persistence and independent
 shutdown. HTTPS transport used port 1355 with a manual URL correction before the
-fix. The final candidate must repeat the corrected behavior without a workaround.
+fix. The pinned release candidate subsequently passed live HTTPS on port 1355
+without a workaround.
 
 The 4.22.0 candidate commit
 `59e52db3f65f7d67fbdfda5ca10324277726b30d` passed nine jobs including
@@ -63,9 +64,9 @@ Subsequent documentation and workflow changes do not inherit that commit's CI
 status. The temporary candidate branch push trigger is removed; use manual
 workflow dispatch or PR CI to verify the final head.
 
-On-device upgrade, Compose persistence, frozen Bundler, ENV and opt-in
-native database guard passed on the pinned candidate.
-See [recorded acceptance evidence](macos-acceptance-evidence-4.22.0.md) for
-the remaining targeted diagnostics and live HTTPS check.
+On-device upgrade, Compose persistence, frozen Bundler, ENV, opt-in
+native database guard, targeted diagnostics and live HTTPS passed.
+See [recorded acceptance evidence](macos-acceptance-evidence-4.22.0.md)
+for the exact tested revisions, scope and limitations.
 A real trusted Rails application acceptance remains a release gate.
 An unpublished CI artifact is not a public release.

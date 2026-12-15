@@ -1,12 +1,15 @@
 # Gitwo 4.22.0 acceptance evidence
 
-Status: partial real-device sign-off; not a release approval.
+Status: all nine original fixture findings retested successfully; not a release approval.
 
 ## Provenance
 
 - Date: 2026-12-15. Operator-provided terminal transcripts from a real arm64
   Mac, using disposable Rails fixtures and a separate installation prefix.
 - Tested candidate: `59e52db3f65f7d67fbdfda5ca10324277726b30d`.
+- Targeted closeout regression source: `790047b5123d6903c206ee432e7c4c0aef1bc35d`.
+  Installed runtime remained the pinned candidate; intervening changes were
+  documentation, CI trigger cleanup and test harness corrections.
 - Previous 4.21.0 baseline: `1ce021e1d55c4f0cb18cf53154244569f0a65dab`.
 - [Candidate CI, attempt 2](https://github.com/gitwohq/gitwo-v2/actions/runs/49525248924/attempts/2):
   9/9 successful, including Linux/macOS upgrade and rollback and release packaging.
@@ -47,23 +50,40 @@ Existing projects must explicitly integrate the new guard.
 
 | Finding | Candidate CI | Real-device RC |
 | --- | --- | --- |
-| MAC-001 Detached HEAD diagnostic | PASS | targeted retest pending |
-| MAC-002 No-origin defaults | PASS | targeted retest pending |
-| MAC-003 Resume diagnostic | PASS | targeted retest pending |
+| MAC-001 Detached HEAD diagnostic | PASS | PASS |
+| MAC-002 No-origin defaults | PASS | PASS |
+| MAC-003 Resume diagnostic | PASS | PASS |
 | MAC-004 Frozen Bundler | PASS | PASS |
 | MAC-005 Native DB guard | PASS | PASS twice |
-| MAC-006 Redis ownership diagnostic | PASS | targeted retest pending |
-| MAC-007 Direct URL | PASS | targeted retest pending |
-| MAC-008 Portless configurable port | PASS | printed URL PASS; live TLS/HTTP on RC pending |
+| MAC-006 Redis ownership diagnostic | PASS | PASS |
+| MAC-007 Direct URL | PASS | PASS |
+| MAC-008 Portless configurable port | PASS | PASS (printed URL and live verified HTTPS) |
 | MAC-009 Compose ENV | PASS | PASS |
 
-Earlier on-device fixture tests verified native and managed Compose isolation,
-trusted HTTPS and independent shutdown, but used a manual port correction
-before MAC-008. They are not a replacement for live RC HTTPS evidence.
+## Targeted closeout
+
+The corrected freeform regression completed with PASS on real macOS:
+detached HEAD rejection, no-origin creation, resume diagnostics, local YAML,
+sequential worktrees, interactive PTY and explicit noninteractive stdin,
+and both direct and Portless dry-run modes. Three test-only defects were
+corrected: temporary-directory path aliases, environment-dependent proxy
+defaults, and inherited terminal stdin.
+
+Live native acceptance confirmed Portless 0.18.1 on port 1355 with a trusted
+CA, doctor reporting zero failures and warnings, and verified HTTPS on the
+reported workspace URL without manual correction. The supervised Rails
+launcher and owned development Redis were running, and the test Redis was
+reported stopped/unreachable, consistently across the status commands.
+Direct-mode diagnostics reported http://127.0.0.1:12000. Shutdown stopped the
+owned launcher and development Redis, leaving the shared proxy unchanged.
+
+This live run covered the owned Redis case, not a new foreign-process
+injection test. Direct URL reporting was verified, not a new direct-mode
+HTTP probe. The status transcript reports one Git change in the existing
+fixture; the diff was not supplied, so no claim of a clean checkout is made.
 
 ## Remaining gates
 
-- Targeted Mac diagnostics and live HTTPS at port 1355 without manual correction.
 - Trusted existing Rails application acceptance with disposable local data and
   reviewed integrations; no production credentials, customer data or external
   job execution. The synthetic fixtures do not satisfy this gate.

@@ -58,7 +58,7 @@ Check the artifact's commit and SHA-256 before installing it.
 
 - All nine jobs (including release artifact packaging) must pass on the final candidate commit.
 - See [recorded macOS evidence](docs/macos-acceptance-evidence-4.22.0.md).
-  Complete the remaining targeted diagnostics and live HTTPS retest before release.
+  All nine original fixture findings have been retested on real macOS.
 - Complete a trusted real Rails application acceptance without production data
   or credentials. Synthetic CI is not evidence of private-app compatibility.
 - No public tag or release until sign-off. See docs/macos-acceptance.md and
