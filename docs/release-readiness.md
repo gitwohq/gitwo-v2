@@ -42,3 +42,21 @@ Only merge after complete green CI on the combined commit: static checks,
 Linux/macOS regression and installer, Rails/PostgreSQL, managed Compose,
 macOS Portless HTTPS, and Rails 8.1 native/Compose E2E. Do not treat
 cancelled, hanging, or skipped checks as success.
+
+## 4.22.0 release candidate
+
+The MAC-001 through MAC-009 integration commit
+`61fbbc34b0edf2673522ba8c80db9dd281cbab12` completed all eight jobs in
+[CI run 49437128087](https://github.com/gitwohq/gitwo-v2/actions/runs/49437128087).
+That evidence applies to that commit, not to future release preparation changes.
+
+Real macOS fixture acceptance demonstrated native and OrbStack Compose
+PostgreSQL/Redis isolation, direnv, Minitest, volume persistence and independent
+shutdown. HTTPS transport used port 1355 with a manual URL correction before the
+fix. The final candidate must repeat the corrected behavior without a workaround.
+
+Remaining gates: final candidate CI, on-device regression retest, real trusted
+Rails application acceptance, review and merge, then explicit publication.
+The installer upgrade/rollback regression exercises 4.21.0 worktree paths and
+metadata without starting a database; live data continuity is a separate
+on-device check. A release artifact is not a published release.

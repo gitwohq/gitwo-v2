@@ -13,9 +13,16 @@ if ! git -C "$root" diff --quiet HEAD -- || ! git -C "$root" diff --cached --qui
   echo 'Commit tracked changes before packaging a release' >&2
   exit 1
 fi
+# Verify the committed input before publishing any archive to the output directory.
+if command -v sha256sum >/dev/null 2>&1; then
+  (cd "$root" && sha256sum -c SHA256SUMS >/dev/null)
+else
+  (cd "$root" && shasum -a 256 -c SHA256SUMS >/dev/null)
+fi
 mkdir -p "$output"
 archive="gitwo-$version.tar.gz"
-[[ ! -e "$output/$archive" && ! -L "$output/$archive" ]] || {
+[[ ! -e "$output/$archive" && ! -L "$output/$archive" &&
+   ! -e "$output/$archive.sha256" && ! -L "$output/$archive.sha256" ]] || {
   echo "Release artifact already exists: $output/$archive" >&2
   exit 1
 }

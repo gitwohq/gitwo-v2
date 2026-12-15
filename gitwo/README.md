@@ -5,8 +5,9 @@ Manage independent Rails feature worktrees with isolated local PostgreSQL/Redis 
 ## Install (new, standalone CLI)
 
 ```sh
-unzip gitwo-v4.21.0-universal-complete.zip
-bash gitwo-v4.21.0/install.sh
+# From the locally built and checksum-verified release candidate archive:
+tar -xzf gitwo-4.22.0.tar.gz
+bash gitwo-4.22.0/install.sh
 export PATH="$HOME/.local/bin:$PATH"
 ```
 

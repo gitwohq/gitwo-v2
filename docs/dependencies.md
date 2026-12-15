@@ -59,3 +59,7 @@ Stages 3 and 4 can run concurrently after stage 2 to save wall-clock time.
 Stage 5 is gated on both. The old separate workflows are consolidated to
 avoid duplicate push/PR executions. Use GitHub Actions step durations to
 replace these relative estimates with measured medians after several runs.
+
+Release candidate artifact storage uses actions/upload-artifact pinned to
+`ea165f8d65b6e75b540449e92b4886f43607fa02` (upstream v4 ref at review).
+The archive contains only the committed source and its SHA-256 sidecar.

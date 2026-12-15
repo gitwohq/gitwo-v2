@@ -40,6 +40,9 @@ gitwo remove --dry-run
 ```
 
 Do not run unknown project code or Rails seeds outside a trusted checkout.
+New workspace paths match their Git branches (for example, `feature/improve-search`,
+then `feature/improve-search-2`). Existing worktrees and resource identities are
+preserved. Set `worktrees.naming: ticket` to retain the legacy flat layout.
 Existing legacy project installations and PostgreSQL databases are not migrated.
 
 ## Development and CI
@@ -89,7 +92,7 @@ ignored development/test files are copied without rewriting their contents.
 Existing `.envrc` is never replaced. No staging/production ENV is copied.
 See [application ENV compatibility](docs/application-env.md).
 
-Use `gitwo run improve-search-1 rails ...` for Rails commands with Gitwo's
+Use `gitwo run feature/improve-search rails ...` for Rails commands with Gitwo's
 isolated database settings. Native `bin/rails` requires separately verified
 development/test isolation. If the application has no `.envrc`, Gitwo can
 generate an optional local direnv activation file after verification. It
@@ -113,7 +116,9 @@ bash scripts/package-release.sh "$PWD/dist"
 bash tests/test-release-package.sh
 ```
 
-The archive is installed and tamper-tested on both Linux and macOS in CI.
+The archive is installed, reproducibility-checked and tamper-tested on Linux
+and macOS in CI. The exact 4.21.0 baseline is used for upgrade and rollback
+regressions. See [release notes](README-RELEASE.md) for compatibility and limits.
 See [macOS acceptance](docs/macos-acceptance.md) before trying Gitwo against
 private project data. A release still requires successful real-device acceptance.
 

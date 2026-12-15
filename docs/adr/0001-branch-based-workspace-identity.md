@@ -1,6 +1,6 @@
 # ADR 0001: Branch-based workspace paths and stable resource identity
 
-Status: Accepted and implemented on main. Public release remains gated on regression and on-device acceptance.
+Status: Accepted and implemented on main. Public release 4.22.0 remains gated on final-candidate regression, on-device retest and real-application acceptance.
 
 ## Context
 

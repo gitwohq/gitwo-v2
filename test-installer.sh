@@ -4,11 +4,12 @@ set -euo pipefail
 package="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/gitwo-installer.XXXXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
+version="$(cat "$package/gitwo/VERSION")"
 export HOME="$tmp/home"
 mkdir -p "$HOME" "$tmp/prefix"
 bash "$package/install.sh" "$tmp/prefix" > "$tmp/install.log"
 [[ -x "$tmp/prefix/bin/gitwo" ]]
-[[ "$("$tmp/prefix/bin/gitwo" --version)" == 'gitwo 4.21.0' ]]
+[[ "$("$tmp/prefix/bin/gitwo" --version)" == "gitwo $version" ]]
 (cd "$tmp" && "$tmp/prefix/bin/gitwo" doctor) > "$tmp/doctor.log"
 grep -q 'components present' "$tmp/doctor.log"
 # Per-project legacy installation is left untouched by the global installer.
@@ -25,5 +26,5 @@ if bash "$tmp/damaged/install.sh" "$tmp/prefix" > "$tmp/rejected.stdout" 2> "$tm
   exit 1
 fi
 grep -q 'checksum mismatch' "$tmp/rejected.stderr"
-[[ "$("$tmp/prefix/bin/gitwo" --version)" == 'gitwo 4.21.0' ]]
+[[ "$("$tmp/prefix/bin/gitwo" --version)" == "gitwo $version" ]]
 printf '[PASS] global installation, upgrade backup, unchanged legacy state, SHA-256 rejection\n'

@@ -22,4 +22,4 @@ bash "$here/test-application-env.sh"
 bash "$here/test-rails-standard.sh"
 "$here/test-services.sh"
 "$here/test-security.sh"
-printf '[PASS] Gitwo v4.21 static and isolated integration regression suite\n'
+printf '[PASS] Gitwo %s static and isolated integration regression suite\n' "$(cat "$here/VERSION")"
