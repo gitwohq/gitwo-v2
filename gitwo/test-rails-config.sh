@@ -40,6 +40,9 @@ module Rails
   def self.root
     Pathname.new(ENV.fetch("FIXTURE_ROOT"))
   end
+  def self.env
+    ENV.fetch("FIXTURE_RAILS_ENV", "development")
+  end
 end
 ENV["FIXTURE_ROOT"] = root
 ENV.delete("GITWO_DB_DEV")
@@ -53,6 +56,9 @@ begin
 rescue RuntimeError => error
   abort error.message unless error.message.include?("Gitwo workspace environment missing")
 end
+ENV["FIXTURE_RAILS_ENV"] = "production"
+abort "Production config parsing was blocked" unless render.call.include?("database: my_app_production")
+ENV["FIXTURE_RAILS_ENV"] = "test"
 ENV["GITWO_DB_DEV"] = "isolated_dev"
 ENV["GITWO_DB_TEST"] = "isolated_test"
 abort "Activated workspace rejected" unless render.call.include?("database: isolated_test")

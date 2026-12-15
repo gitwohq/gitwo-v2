@@ -135,6 +135,8 @@ jobs:
     needs: [regression-macos, rails-linux]
     runs-on: macos-15
     timeout-minutes: 45
+    env:
+      PORTLESS_PORT: '1355'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -171,7 +173,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          portless proxy start --https
+          portless proxy start --port "$PORTLESS_PORT" --https
           test -s "$HOME/.portless/ca.pem"
           test -f "$HOME/.portless/ca-key.pem"
           portless doctor
@@ -192,7 +194,7 @@ jobs:
         shell: bash
         run: |
           portless doctor || true
-          portless proxy status || true
+          portless list || true
           if test -f "$RUNNER_TEMP/gitwo-postgres.log"; then tail -100 "$RUNNER_TEMP/gitwo-postgres.log"; fi
       - name: Stop temporary services
         if: always()

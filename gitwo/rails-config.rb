@@ -16,7 +16,7 @@ module GitwoRailsConfig
   def database_value(variable, fallback, guard:)
     return %(<%= ENV.fetch("#{variable}", "#{fallback}") %>) unless guard
 
-    %(<%= ENV.fetch("#{variable}") { raise "Gitwo workspace environment missing; activate direnv or use gitwo run" if File.file?(File.join(Rails.root, ".git")); "#{fallback}" } %>)
+    %(<%= ENV.fetch("#{variable}") { raise "Gitwo workspace environment missing; activate direnv or use gitwo run" if %w[development test].include?(Rails.env.to_s) && File.file?(File.join(Rails.root, ".git")); "#{fallback}" } %>)
   end
 
   def prepare(contents, guard: true)

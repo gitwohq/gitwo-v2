@@ -1,5 +1,5 @@
 5e54c7e473646e7b15345ac8dc7749922495be1cac57135cdf3cde5e4d20911f  ./.github/dependabot.yml
-2d140005d959d182bd86d708f8a91d3f38d28fa8b298813b41f2343b972d98d3  ./.github/workflows/ci.yml
+e0cec5e7373e15acf9b2fbd174cac011bcca693fdaf1f39178a541cf906ec627  ./.github/workflows/ci.yml
 807f7c352261af54776a862a3052069a31603ab5909325fea445b63c9e6d64f6  ./bin/gitwo
 60c35f8ce813b69bf4d70a22091ca045233110c6cf6c68074251000ff1253909  ./docs/application-env.md
 9ff2f1351163a1fd5be2519447a3e407a3ae742250a2a71c72a1464798c91119  ./docs/configuration-scopes.md
@@ -8,7 +8,7 @@ e8c9d23db7afd4eaca64135606ec22622db1ee48c21b0f74fc8c5dd04c31a516  ./docs/macos-a
 644873718c41611601813e6bde1bd3d540b2de1b34d27945a568fe41b4b36329  ./docs/release-readiness.md
 28afefe5eb14fc1fbf127486057a345013202d407247caf638d224e447399002  ./docs/release-security-review.md
 3692782244dd7ecab5b0c42b06ac2f1ed5f38504cec39ee88053b46fea29048d  ./docs/team-onboarding.md
-e248484ec7bede196cdf853f492fdca25e4c11e1c68aa153e1f9b17252ca5d97  ./docs/workspace-activation.md
+8c9515f5ebe8db7bdbff1b6470abe0856bcce59cf682c030f382ffac0942a2c7  ./docs/workspace-activation.md
 98b7c6f4208fce87df7f1941ad1f4dd7c4d99f4275b0a1233bda41bf1291b962  ./gitwo/_adapter.sh
 17235c033181588d1b0bb39a99e50b64fd22d9c568d18631a4d0babe7cd6bc1c  ./gitwo/_common.sh
 af51a31e2f0618aa4c0b099dcc3f484faf1d967b4efe9f0f93b728aaaa94e0f7  ./gitwo/_dumps.sh
@@ -57,7 +57,7 @@ b61ccab21a5bc1903182443de6d2e828f599df57d716a9d720d3db3f374aaca1  ./gitwo/open.s
 cc5563357938e10ee98ee2243333319d8921e6019bd299803fe5025b1e33d209  ./gitwo/provider-env.sh
 8e6de22d492900627fc71c40eb7fb1a0fa57eecd4bf438d893e2eac51f5f1a7b  ./gitwo/provider.rb
 552ba940b592b9f56de6d779fd2ecd32d69cd52ae885a589fa8203e3f9254967  ./gitwo/proxy.sh
-c4a471e2e9f7fef1b69567aa512ecedd655b00ae27bdf2cd4ccdf4776a4494b1  ./gitwo/rails-config.rb
+820503911eac543932e97cbcb9387c0d00cbb2d29940ee59ae38ce17aaaa191a  ./gitwo/rails-config.rb
 d00cbc98e86393ba95ddc02f41956d10b65656500a2e796cdcc27db3be9a64bd  ./gitwo/README.md
 916b02f1639b2c502de246167ca36590e0f1cebf798b8e87bf53a999ef67b174  ./gitwo/redis.sh
 d5854c31150465e4e0a14a2f62eb9e9cba6c0a842cf8a6d17388c07d815e48dc  ./gitwo/remove.sh
@@ -71,12 +71,12 @@ e92c3862c66b08814734593c37af36925b0a2347dc0eaceeed42599db3d42255  ./gitwo/status
 a7076773f388951128ad5b45adfec79b3c3b5655747da38c145f3a0973417375  ./gitwo/team-onboard.rb
 709916ff3f09d5d2590be2fc97740d1990cc06a1183d7866e6747af2ef5b670f  ./gitwo/test-all.sh
 873fc209d2f7299262a5e9fe2db57807e2a28bb9e36b3bcb13e8e1e9c8dd9350  ./gitwo/test-application-env.sh
-cf9f1a91ecd1457408d76142e0662591ed0dff34d037001d2bd6a4f2a0f1c8a5  ./gitwo/test-freeform.sh
+a1308407127e716744085b0d5131a244674d8ad59072d55e1f0eefefc8e6a8c4  ./gitwo/test-freeform.sh
 06f9ae684fa0ef98ab1ad6c09d55a388929cd740cf88b635b7a98acbf4a5136c  ./gitwo/test-frontend-detection.rb
 7ef01736975f1f708d867be0742c9441fbc4d4116b50edc932bbf611b6d33c27  ./gitwo/test-frontend-readiness.rb
 8279035ef278b009b8cb0315a7d411d41c75e6bf1e9897ded03ee2f56de3b909  ./gitwo/test-launcher.sh
 7bd7fd3442ff4627b48e46e14529c1d7d4f94056e57bdb19ff6866c3d3169f09  ./gitwo/test-providers.sh
-45d0d63021e3d5fc8ee993775507bc66ed3ecf990d757fa39e27ac1d4cbac027  ./gitwo/test-rails-config.sh
+34245cdedc64e0f5df1889e69d6a2de1a877facaf92559810733684e3368ccd1  ./gitwo/test-rails-config.sh
 3631520f5c33cd496fb94b028ae6d29a9de7999ae75f62e5bc20ff3c7bb87590  ./gitwo/test-rails-standard.sh
 90c03cf3cc146facc8047991d4525bf92e8c9732fae1d5e21586ed79380272db  ./gitwo/test-scopes.sh
 f602fe48fdd9fc3ded1e40028f2014423b3c633f19643c918a62fe9f724c415f  ./gitwo/test-security.sh
@@ -96,5 +96,5 @@ d7be6d30cd8f218b5acf1526d704948faad3001fdd036ffbb4cec915fbb7fb2e  ./scripts/pack
 3c7777cf06f16a1acc80f39a8b201e64dc19c66c05ee34985c065fbc1ffe9f37  ./SECURITY.md
 09349858c2085896575b3cec80a0e7a23f183debf66b47b6e24cc4def05b9196  ./test-installer.sh
 8d2f8b23f78c60e887768876ce4f4716c9aa6a5ed3f49247a39896d0feaba81f  ./tests/check-dependencies.sh
-63dc0accb5699e52af40ff5a36b9944167257b26761addcc9df98dfa197992d5  ./tests/e2e/rails-postgres.sh
+2da93b96206ad13cd10eb1f5207f6a332a290c5cefe97770ce5779d3a44735fb  ./tests/e2e/rails-postgres.sh
 1b4d7ebdd5ffc2ffc1a0bcc1e481fbbfdfaf664da056e96f38fbb27af616c6ff  ./tests/test-release-package.sh

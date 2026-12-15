@@ -54,6 +54,21 @@ gitwo init --scope=local --yes > "$tmp/init.log"
 [[ ! -e gitwo.yml ]]
 [[ "$(ruby -ryaml -e 'puts YAML.safe_load_file(ARGV[0]).fetch("branches").fetch("feature_base")' "$(gitwo config path)")" == main ]]
 gitwo config validate >/dev/null
+config_file="$(gitwo config path)"
+cp "$config_file" "$tmp/config-before-proxy.yml"
+ruby -ryaml -e 'p=ARGV.fetch(0); c=YAML.safe_load_file(p); c.fetch("runtime")["proxy_port"]=1355; File.write(p,YAML.dump(c))' "$config_file"
+[[ "$(GITWO_PROXY=portless gitwo open "$zero" --print)" == *:1355 ]]
+[[ "$(PORTLESS_PORT=443 GITWO_PROXY=portless gitwo open "$zero" --print)" != *:443 ]]
+cp "$tmp/config-before-proxy.yml" "$config_file"
+# A failed proxy diagnostic must stop before provisioning or allocating ports.
+printf '#!/usr/bin/env bash\nexit 1\n' > "$tmp/bin/portless"
+chmod +x "$tmp/bin/portless"
+if GITWO_PROXY=portless PORTLESS_PORT=1355 gitwo up "$zero" --detach --json > "$tmp/proxy-fail.out" 2> "$tmp/proxy-fail.err"; then
+  echo 'Portless failure unexpectedly accepted' >&2; exit 1
+fi
+grep -Fq 'Portless preflight failed' "$tmp/proxy-fail.err"
+[[ ! -s "$tmp/proxy-fail.out" ]]
+rm "$tmp/bin/portless"
 gitwo new feature 'Improve search' --preview > "$tmp/preview.log"
 grep -Fq 'Base:     main' "$tmp/preview.log"
 grep -Fq 'feature/improve-search-1' "$tmp/preview.log"
