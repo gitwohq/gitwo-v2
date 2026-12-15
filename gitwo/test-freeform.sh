@@ -122,7 +122,8 @@ gitwo list --json | grep -Fq 'feature/improve-search-2'
 [[ -z "$(git status --porcelain --untracked-files=all)" ]]
 
 [[ "$(gitwo new feature 'Improve search' --resume --instance=1 --no-setup)" == "$first" ]]
-if gitwo new feature --no-setup > "$tmp/noninteractive.out" 2> "$tmp/noninteractive.err"; then
+# Redirect stdin as well: interactive terminal runs otherwise take the prompt path.
+if gitwo new feature --no-setup < /dev/null > "$tmp/noninteractive.out" 2> "$tmp/noninteractive.err"; then
   echo 'Expected missing feature name to fail without TTY' >&2; exit 1
 fi
 grep -Fq 'Enter a feature name' "$tmp/noninteractive.err"
