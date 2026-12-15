@@ -4,6 +4,9 @@ set -euo pipefail
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/gitwo-freeform.XXXXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
+# macOS TMPDIR may be reached through /var or /private/var.
+# Compare physical paths, matching Gitwo's canonical workspace paths.
+tmp="$(cd -- "$tmp" && pwd -P)"
 export HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/home/.config"
 mkdir -p "$HOME" "$tmp/project/config" "$tmp/project/db" "$tmp/bin" "$tmp/share"
 git init -q -b main "$tmp/project"
@@ -85,7 +88,8 @@ first="$(gitwo new feature 'Improve search' --no-setup)"
 [[ "$(gitwo checkout improve-search-1)" == "$first" ]]
 [[ "$(gitwo checkout feature/improve-search-1)" == "$first" ]]
 # Headless launcher discovery must not allocate ports or start any services.
-gitwo up improve-search-1 --dry-run --json > "$tmp/up-plan.json"
+# Pin the mode under test: init intentionally detects installed Portless.
+GITWO_PROXY=none gitwo up improve-search-1 --dry-run --json > "$tmp/up-plan.json"
 ruby -rjson -e '
   r=JSON.parse(File.read(ARGV.fetch(0)))
   abort r.inspect unless r.fetch("status")=="plan" &&
@@ -93,6 +97,8 @@ ruby -rjson -e '
     r.fetch("launcher")=="rails" &&
     r.fetch("proxy")=="none"
 ' "$tmp/up-plan.json"
+GITWO_PROXY=portless PORTLESS_PORT=1355 gitwo up improve-search-1 --dry-run --json > "$tmp/up-proxy-plan.json"
+ruby -rjson -e 'r=JSON.parse(File.read(ARGV.fetch(0))); abort r.inspect unless r["status"]=="plan" && r["proxy"]=="portless" && r.fetch("url").end_with?(".localhost:1355")' "$tmp/up-proxy-plan.json"
 [[ "$(find "$HOME/.local/state/gitwo/projects" -name "*.ports" | wc -l | tr -d " ")" == 0 ]]
 if gitwo up improve-search-1 --launcher=overmind --dry-run > "$tmp/launcher-no-procfile" 2>&1; then
   echo 'Unsupported explicit process manager unexpectedly accepted' >&2; exit 1

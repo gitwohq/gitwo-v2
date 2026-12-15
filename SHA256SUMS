@@ -71,7 +71,7 @@ e92c3862c66b08814734593c37af36925b0a2347dc0eaceeed42599db3d42255  ./gitwo/status
 a7076773f388951128ad5b45adfec79b3c3b5655747da38c145f3a0973417375  ./gitwo/team-onboard.rb
 8600f13bc5748b09b7168ab9c11319d590bde1f1513a1c2961359d01cb6678d1  ./gitwo/test-all.sh
 873fc209d2f7299262a5e9fe2db57807e2a28bb9e36b3bcb13e8e1e9c8dd9350  ./gitwo/test-application-env.sh
-a1308407127e716744085b0d5131a244674d8ad59072d55e1f0eefefc8e6a8c4  ./gitwo/test-freeform.sh
+2776c2de342bb0d562f63b0d43c14e5607fcbc26625a5b09f7b0fc83a6153b65  ./gitwo/test-freeform.sh
 06f9ae684fa0ef98ab1ad6c09d55a388929cd740cf88b635b7a98acbf4a5136c  ./gitwo/test-frontend-detection.rb
 7ef01736975f1f708d867be0742c9441fbc4d4116b50edc932bbf611b6d33c27  ./gitwo/test-frontend-readiness.rb
 8279035ef278b009b8cb0315a7d411d41c75e6bf1e9897ded03ee2f56de3b909  ./gitwo/test-launcher.sh
