@@ -78,6 +78,7 @@ fi
   cd "$target"
   source "$GITWO_DIR/direnv.sh"
   gitwo_need mise
+  export BUNDLE_FROZEN=true
   gitwo_ruby_version "$target"
   GITWO_EXPECTED_DB="$GITWO_DB_DEV" \
     mise exec "ruby@$GITWO_RUBY_VERSION" -- bundle exec rails runner \

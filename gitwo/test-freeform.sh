@@ -25,6 +25,24 @@ cd "$tmp/project"
 zero="$(unset GITWO_WORKTREE_NAMING; gitwo new feature 'Zero config' --no-setup)"
 [[ "$zero" == */feature/zero-config ]]
 [[ "$(git -C "$zero" branch --show-current)" == feature/zero-config ]]
+# Ticket and develop workflows also work with no origin or local config.
+ticket="$(unset GITWO_WORKTREE_NAMING; gitwo new feature ENG-123 --title 'Fix search' --no-setup)"
+[[ "$(git -C "$ticket" branch --show-current)" == feature/ENG-123-fix-search ]]
+develop="$(unset GITWO_WORKTREE_NAMING; gitwo new develop --no-setup)"
+[[ "$(git -C "$develop" branch --show-current)" == experiment/develop-1 ]]
+(unset GITWO_WORKTREE_NAMING; gitwo new feature 'Zero config' --resume --instance=1 --no-setup) > "$tmp/resumed.out" 2> "$tmp/resumed.err"
+grep -Fq '[RESUMED]' "$tmp/resumed.err"
+git -C "$tmp/project" checkout --detach -q
+if gitwo config validate > "$tmp/detached.out" 2>&1; then
+  echo 'Detached primary checkout unexpectedly accepted' >&2; exit 1
+fi
+grep -Fq 'detached HEAD' "$tmp/detached.out"
+git -C "$tmp/project" checkout -q main
+[[ "$(PORTLESS_PORT=1355 GITWO_PROXY=portless gitwo open "$zero" --print)" == *:1355 ]]
+[[ "$(PORTLESS_PORT=443 GITWO_PROXY=portless gitwo open "$zero" --print)" != *:443 ]]
+if PORTLESS_PORT=65536 gitwo config validate >/dev/null 2>&1; then
+  echo 'Invalid proxy port accepted' >&2; exit 1
+fi
 # Retain the legacy fixture assertions below, even when run independently.
 export GITWO_WORKTREE_NAMING=ticket
 [[ ! -e gitwo.yml ]]

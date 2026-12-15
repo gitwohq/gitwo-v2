@@ -116,6 +116,8 @@ if grep -q 'ruby-filemagic' Gemfile.lock; then
   fi
   mise exec "ruby@$GITWO_RUBY_VERSION" -- bundle config set --local build.ruby-filemagic "--with-magic-dir=$magic"
 fi
+# Internal dependency verification must not rewrite a tracked lockfile.
+export BUNDLE_FROZEN=true
 if ! mise exec "ruby@$GITWO_RUBY_VERSION" -- bundle check >> "$GITWO_LOG_FILE" 2>&1; then
   gitwo_ui_run 'Bundle install (frozen lockfile)' mise exec "ruby@$GITWO_RUBY_VERSION" -- bundle install --frozen
 else

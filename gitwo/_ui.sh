@@ -82,3 +82,7 @@ gitwo_ui_created() {
     printf '  %sLog:%s %s\n' "${C_MUTED:-}" "$C_RESET" "$GITWO_LOG_FILE" >&2
   fi
 }
+
+gitwo_ui_resumed() {
+  printf '\n%s[RESUMED]%s %s\n' "$C_GREEN" "$C_RESET" "$1" >&2
+}

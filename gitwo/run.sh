@@ -69,6 +69,7 @@ if [[ "$what" == server ]]; then
     fi
     exit 0
   fi
+  if [[ "$GITWO_PROXY" == portless ]]; then gitwo_portless_preflight; fi
   # An agent must never wait at a database-adoption question.
   if [[ "$format" == json || "$detach" == yes || ! -t 0 ]]; then export GITWO_NON_INTERACTIVE=1; fi
   gitwo_need mise
@@ -149,11 +150,11 @@ case "$what" in
       fi
       if [[ "$format" == json ]]; then
         RAILS_DEVELOPMENT_HOSTS="${RAILS_DEVELOPMENT_HOSTS:+${RAILS_DEVELOPMENT_HOSTS},}${allowed_host}" \
-          GITWO_APP_HOST="$allowed_host" GITWO_APP_URL="$(gitwo_web_url "$target")" \
+          GITWO_APP_HOST="$(gitwo_web_authority "$target")" GITWO_APP_URL="$(gitwo_web_url "$target")" \
           gitwo_rails development portless "$name" "$GITWO_DIR/_launcher.sh" exec "$launcher" "$@" 2>&1 | tee -a "$log_dir/puma.log" >&2
       else
         RAILS_DEVELOPMENT_HOSTS="${RAILS_DEVELOPMENT_HOSTS:+${RAILS_DEVELOPMENT_HOSTS},}${allowed_host}" \
-          GITWO_APP_HOST="$allowed_host" GITWO_APP_URL="$(gitwo_web_url "$target")" \
+          GITWO_APP_HOST="$(gitwo_web_authority "$target")" GITWO_APP_URL="$(gitwo_web_url "$target")" \
           gitwo_rails development portless "$name" "$GITWO_DIR/_launcher.sh" exec "$launcher" "$@" 2>&1 | tee -a "$log_dir/puma.log"
       fi
     elif [[ "${GITWO_PROXY}" == none ]]; then

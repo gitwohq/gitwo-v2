@@ -78,8 +78,8 @@ export DB_HOST="$GITWO_DB_HOST" DB_PORT="$GITWO_DB_PORT" DB_USERNAME="$GITWO_DB_
 export PORT="$WEB_PORT"
 export GITWO_PORTLESS_HOST="$(gitwo_web_name "$workspace").localhost"
 if [[ "$GITWO_PROXY" == portless ]]; then
-  export APP_HOST="$GITWO_PORTLESS_HOST"
-  export GITWO_APP_URL="https://$GITWO_PORTLESS_HOST"
+  export APP_HOST="$(gitwo_web_authority "$workspace")"
+  export GITWO_APP_URL="$(gitwo_web_url "$workspace")"
   export RAILS_DEVELOPMENT_HOSTS="${RAILS_DEVELOPMENT_HOSTS:+${RAILS_DEVELOPMENT_HOSTS},}${GITWO_PORTLESS_HOST}"
 else
   export APP_HOST="localhost:$PORT"

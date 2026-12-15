@@ -152,4 +152,14 @@ gitwo_runtime_environment() {
 }
 
 gitwo_web_name() { printf '%s.%s\n' "$(gitwo_resource_id "$1")" "${GITWO_DOMAIN:-$(basename "$GITWO_SOURCE")}"; }
-gitwo_web_url() { printf 'https://%s.localhost\n' "$(gitwo_web_name "$1")"; }
+gitwo_web_authority() {
+  local host
+  host="$(gitwo_web_name "$1").localhost"
+  if [[ "$GITWO_PROXY_PORT" != 443 ]]; then host="$host:$GITWO_PROXY_PORT"; fi
+  printf '%s\n' "$host"
+}
+gitwo_web_url() { printf 'https://%s\n' "$(gitwo_web_authority "$1")"; }
+gitwo_portless_preflight() {
+  gitwo_need portless
+  portless doctor >&2 || gitwo_die "Portless preflight failed. Check port $GITWO_PROXY_PORT and start a trusted HTTPS proxy explicitly."
+}
