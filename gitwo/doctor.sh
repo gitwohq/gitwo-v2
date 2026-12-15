@@ -75,6 +75,9 @@ if [[ "${1:-}" == --deps ]]; then
     elif [[ -d "$HOME/.portless/ca.pem" ]]; then
       printf '[ERROR] Portless CA path is a directory, expected a certificate file\n' >&2
       missing=1
+    elif ! portless doctor; then
+      printf '[ERROR] Portless preflight failed on port %s\n' "$GITWO_PROXY_PORT" >&2
+      missing=1
     fi
   fi
   (( missing == 0 )) || exit 1

@@ -173,12 +173,18 @@ elif [[ -f "$ports" && ! -L "$ports" ]] && [[ "$(wc -l < "$ports" | tr -d ' ')" 
      grep -Eq '^REDIS_DEV_PORT=[0-9]{4,5}$' "$ports" &&
      grep -Eq '^REDIS_TEST_PORT=[0-9]{4,5}$' "$ports" &&
      grep -Eq '^WEB_PORT=[0-9]{4,5}$' "$ports"; then
-  dev_port="$(awk -F= '$1=="REDIS_DEV_PORT" {print $2}' "$ports")"
-  if command -v redis-cli >/dev/null 2>&1 &&
-     [[ "$(redis-cli -h 127.0.0.1 -p "$dev_port" --raw ping 2>/dev/null || true)" == PONG ]]; then
-    field Redis "responding on 127.0.0.1:$dev_port (ownership not verified)"
+  if gitwo_runtime_existing_load "$target"; then
+    for mode in development test; do
+      port="$(_gitwo_redis_port "$mode")"
+      health="$(gitwo_redis_health "$target" "$mode" "$port")"
+      label=Redis
+      [[ "$mode" != test ]] || label='Redis test'
+      field "$label" "$health (127.0.0.1:$port)"
+      [[ "$health" != 'foreign (unsafe)' ]] || failed=1
+    done
   else
-    field Redis "stopped/unreachable (assigned port $dev_port)"
+    field Redis 'invalid runtime metadata'
+    failed=1
   fi
 else
   field Redis 'invalid runtime metadata'

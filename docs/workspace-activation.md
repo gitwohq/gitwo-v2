@@ -24,8 +24,12 @@ git diff -- config/database.yml
 ```
 
 This opt-in operation preserves the application's original database names as
-fallbacks when Gitwo is inactive, and saves a private backup outside the Git
-repository. It refuses dirty, symlinked, ERB-customized, URL-based or
+fallbacks in the primary checkout, and saves a private backup outside the Git
+repository. Linked Git checkouts (identified by a .git file) fail closed without
+the corresponding Gitwo database environment variable. This opt-in guard also
+applies to non-Gitwo linked worktrees: integrate manually if they need a different
+policy. Re-run integrate --apply on the primary checkout to upgrade an existing
+unguarded integration, then commit and propagate the change. It refuses dirty, symlinked, ERB-customized, URL-based or
 multi-database configurations rather than guessing. It does not commit changes.
 
 The resulting conventional configuration has entries like:
@@ -33,10 +37,10 @@ The resulting conventional configuration has entries like:
 ```yaml
 development:
   <<: *default
-  database: <%= ENV.fetch("GITWO_DB_DEV", "my_app_development") %>
+  database: <%= ENV.fetch("GITWO_DB_DEV") { raise "Gitwo workspace environment missing; activate direnv or use gitwo run" if File.file?(File.join(Rails.root, ".git")); "my_app_development" } %>
 test:
   <<: *default
-  database: <%= ENV.fetch("GITWO_DB_TEST", "my_app_test") %>
+  database: <%= ENV.fetch("GITWO_DB_TEST") { raise "Gitwo workspace environment missing; activate direnv or use gitwo run" if File.file?(File.join(Rails.root, ".git")); "my_app_test" } %>
 ```
 
 For complex Rails configurations, perform the integration manually and preserve
@@ -384,3 +388,10 @@ These aliases use an existing reserved `PORT`; they are not registered inside
 `direnv`, and `gitwo up` must not be run concurrently while a static alias is
 registered. The registration refuses existing foreign routes and never stops the
 shared Portless proxy.
+
+### Portless on a shared development machine
+
+Set `runtime.proxy_port: 1355` (default 443) when another local proxy owns 443.
+`PORTLESS_PORT` takes precedence over the project setting. Start the proxy in a
+trusted terminal using `portless proxy start --port 1355 --https` and verify
+`portless doctor` before launching workspaces. Gitwo never stops another proxy.

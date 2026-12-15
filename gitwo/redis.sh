@@ -25,17 +25,15 @@ case "$action" in
     ;;
   status)
     printf 'Workspace: %s\n' "$(basename "$target")"
-    printf 'Web URL:   %s\n' "$(gitwo_web_url "$target")"
+    if [[ "$GITWO_PROXY" == none ]]; then
+      printf 'Web URL:   http://127.0.0.1:%s\n' "$WEB_PORT"
+    else
+      printf 'Web URL:   %s\n' "$(gitwo_web_url "$target")"
+    fi
     printf 'Postgres:  %s\n' "$GITWO_DB_DEV"
     for mode in development test; do
       port="$(_gitwo_redis_port "$mode")"
-      if [[ "$GITWO_SERVICES_BACKEND" == compose ]]; then
-        status="$(gitwo_compose_cli "$target" ps --status running --services 2>/dev/null | grep -qx "redis-${mode/development/dev}" && echo running || echo stopped)"
-      elif command -v redis-cli >/dev/null 2>&1 && [[ "$(_gitwo_redis_cli "$port" PING 2>/dev/null || true)" == PONG ]]; then
-        if _gitwo_redis_is_owned "$target" "$mode" "$port"; then status=running; else status="foreign (unsafe)"; fi
-      else
-        status=stopped
-      fi
+      status="$(gitwo_redis_health "$target" "$mode" "$port")"
       printf 'Redis %-11s 127.0.0.1:%s (%s)\n' "$mode" "$port" "$status"
     done
     printf 'Direct web port: %s (used only with GITWO_PROXY=none)\n' "$WEB_PORT"

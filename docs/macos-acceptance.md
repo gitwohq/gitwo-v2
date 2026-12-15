@@ -33,10 +33,10 @@ gitwo detect --json
 gitwo new feature mac-smoke --preview
 gitwo new feature mac-smoke
 gitwo list
-gitwo status mac-smoke-1
-gitwo run mac-smoke-1 rails runner 'puts Rails.version'
-gitwo env mac-smoke-1
-gitwo remove mac-smoke-1 --dry-run
+gitwo status feature/mac-smoke
+gitwo run feature/mac-smoke rails runner 'puts Rails.version'
+gitwo env feature/mac-smoke
+gitwo remove feature/mac-smoke --dry-run
 git status --short
 ```
 
@@ -58,8 +58,8 @@ it explicitly with `direnv allow .`. Verify both development and test
 database targets before any destructive test command.
 
 For multi-workspace runtime testing, create `mac-smoke` again to obtain
-`mac-smoke-2`. Then verify separate Redis ports and Rails servers. For
-Compose, confirm `gitwo services down mac-smoke-1` does not affect the second
+`feature/mac-smoke-2`. Then verify separate Redis ports and Rails servers. For
+Compose, confirm `gitwo services down feature/mac-smoke` does not affect the second
 workspace and retains its database volume. Review removal with `--dry-run`;
 do not use `--delete-db` or `--delete-ignored` initially.
 
@@ -81,3 +81,8 @@ Record macOS/CPU architecture, Docker Desktop/Compose, PostgreSQL, Redis,
 Rails, Ruby/mise, Portless versions, workspace paths, database names, tests
 and any error logs. On-device acceptance remains necessary before a public
 GitHub Release.
+
+For shared proxy hosts, repeat with `runtime.proxy_port: 1355`. Verify the
+reported URLs, TLS trust, HTTP health, separate routes and independent shutdown.
+For Compose, verify `gitwo env --json` is read-only and contains the correct
+workspace PostgreSQL port without passwords. Check `git diff -- Gemfile.lock`.
