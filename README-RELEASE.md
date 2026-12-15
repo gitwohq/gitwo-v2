@@ -56,9 +56,9 @@ Check the artifact's commit and SHA-256 before installing it.
 
 ## Release gate
 
-- All eight checks must pass on the final candidate commit.
-- Reinstall and repeat acceptance on real macOS, including OrbStack and HTTPS
-  on a nondefault port. Verify unchanged Gemfile.lock and correct Compose env.
+- All nine jobs (including release artifact packaging) must pass on the final candidate commit.
+- See [recorded macOS evidence](docs/macos-acceptance-evidence-4.22.0.md).
+  Complete the remaining targeted diagnostics and live HTTPS retest before release.
 - Complete a trusted real Rails application acceptance without production data
   or credentials. Synthetic CI is not evidence of private-app compatibility.
 - No public tag or release until sign-off. See docs/macos-acceptance.md and

@@ -40,7 +40,7 @@ mapping remain tracked in #19. Remote/tunnel exposure is never automatic.
 
 Only merge after complete green CI on the combined commit: static checks,
 Linux/macOS regression and installer, Rails/PostgreSQL, managed Compose,
-macOS Portless HTTPS, and Rails 8.1 native/Compose E2E. Do not treat
+macOS Portless HTTPS, Rails 8.1 native/Compose E2E, and release packaging. Do not treat
 cancelled, hanging, or skipped checks as success.
 
 ## 4.22.0 release candidate
@@ -55,8 +55,17 @@ PostgreSQL/Redis isolation, direnv, Minitest, volume persistence and independent
 shutdown. HTTPS transport used port 1355 with a manual URL correction before the
 fix. The final candidate must repeat the corrected behavior without a workaround.
 
-Remaining gates: final candidate CI, on-device regression retest, real trusted
-Rails application acceptance, review and merge, then explicit publication.
-The installer upgrade/rollback regression exercises 4.21.0 worktree paths and
-metadata without starting a database; live data continuity is a separate
-on-device check. A release artifact is not a published release.
+The 4.22.0 candidate commit
+`59e52db3f65f7d67fbdfda5ca10324277726b30d` passed nine jobs including
+upgrade/rollback on both OSes and packaging in
+[CI run 49525248924, attempt 2](https://github.com/gitwohq/gitwo-v2/actions/runs/49525248924/attempts/2).
+Subsequent documentation and workflow changes do not inherit that commit's CI
+status. The temporary candidate branch push trigger is removed; use manual
+workflow dispatch or PR CI to verify the final head.
+
+On-device upgrade, Compose persistence, frozen Bundler, ENV and opt-in
+native database guard passed on the pinned candidate.
+See [recorded acceptance evidence](macos-acceptance-evidence-4.22.0.md) for
+the remaining targeted diagnostics and live HTTPS check.
+A real trusted Rails application acceptance remains a release gate.
+An unpublished CI artifact is not a public release.

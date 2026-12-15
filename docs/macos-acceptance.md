@@ -86,3 +86,9 @@ For shared proxy hosts, repeat with `runtime.proxy_port: 1355`. Verify the
 reported URLs, TLS trust, HTTP health, separate routes and independent shutdown.
 For Compose, verify `gitwo env --json` is read-only and contains the correct
 workspace PostgreSQL port without passwords. Check `git diff -- Gemfile.lock`.
+
+## Candidate evidence
+
+See [4.22.0 acceptance evidence](macos-acceptance-evidence-4.22.0.md) for
+completed checks, exact tested commit, and remaining gates. Do not repeat
+completed fixture tests solely because the release documentation changed.

@@ -3,7 +3,7 @@ name: Gitwo CI - fast to slow
 on:
   pull_request:
   push:
-    branches: [main, 'fix/macos-acceptance-findings']
+    branches: [main]
   workflow_dispatch:
 
 permissions:

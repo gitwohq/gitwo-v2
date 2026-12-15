@@ -1,11 +1,11 @@
 5e54c7e473646e7b15345ac8dc7749922495be1cac57135cdf3cde5e4d20911f  ./.github/dependabot.yml
-2bcb285a362f598c358e91c106e66524636882f020f44af86a5bc4f892afc1cb  ./.github/workflows/ci.yml
+985b1bbf4542870852f8001933d25a4bee16344d6034981e35618a6f83cb3885  ./.github/workflows/ci.yml
 807f7c352261af54776a862a3052069a31603ab5909325fea445b63c9e6d64f6  ./bin/gitwo
 60c35f8ce813b69bf4d70a22091ca045233110c6cf6c68074251000ff1253909  ./docs/application-env.md
 9ff2f1351163a1fd5be2519447a3e407a3ae742250a2a71c72a1464798c91119  ./docs/configuration-scopes.md
 b051f66bf5bcb508c241bf5b24a904b17b4c0640c2f71289d6e4f687fef60709  ./docs/dependencies.md
-e8c9d23db7afd4eaca64135606ec22622db1ee48c21b0f74fc8c5dd04c31a516  ./docs/macos-acceptance.md
-139f68398494879316b0f04d8c698457e4bb050856bcddcb2dbc203b75be79cd  ./docs/release-readiness.md
+54758808673b69ea53e14f75d404c6a3dd2c8c45998132dab43036965b9629e2  ./docs/macos-acceptance.md
+6041618c2960c02ece0d6615652bc71c1693ee61b540a154bdee91573b15b0dc  ./docs/release-readiness.md
 28afefe5eb14fc1fbf127486057a345013202d407247caf638d224e447399002  ./docs/release-security-review.md
 3692782244dd7ecab5b0c42b06ac2f1ed5f38504cec39ee88053b46fea29048d  ./docs/team-onboarding.md
 8c9515f5ebe8db7bdbff1b6470abe0856bcce59cf682c030f382ffac0942a2c7  ./docs/workspace-activation.md
@@ -90,7 +90,7 @@ d5316d2eeec13c71dc7fe67c94963469e9fb436403e6164abbba5a9da4c11dad  ./gitwo/test-w
 a09a4d3f2c9330d2b686653fcdf3298586f027c2e772ac7c62bdbfcc24b305e9  ./gitwo/workspace-env.sh
 3acb8a88edfdd4b7fd325a78f7ccbbfe6638e0254e9d1084184115aa999678eb  ./install.sh
 dac14f43b86c08ded7896fec934129b2ac4269f015f5d5a8d624dfd531d4ac04  ./LICENSE
-d785e144ea2fc2cb1aa69a524cc3fad1a8ddd904178e3abb5166dbb100040ea1  ./README-RELEASE.md
+a33a4a9fb586eb0cbb214b54e326aa4bd95e7326315a7463dc2c2ffea7a632a0  ./README-RELEASE.md
 428746c8ad71a2361cfd1023d4a10254795059e817b4ef2394560b73844d3385  ./README.md
 f885cb1887ba3fc4e955c1d9de51c5f62805a6b0971aa7c543b245590e6be55d  ./scripts/package-release.sh
 3c7777cf06f16a1acc80f39a8b201e64dc19c66c05ee34985c065fbc1ffe9f37  ./SECURITY.md
@@ -101,3 +101,4 @@ a71a6894b4ebfad904c254de7ecfa51f1f419b230162244f5d2e939df6629fa6  ./tests/test-r
 b8e7f3a0050a725e5437b02ea07f710559a00526a82025d6f7ae80dedf7b6878  ./docs/adr/0001-branch-based-workspace-identity.md
 24405c03371f34a77498ad2563d9fac463957011d78f2c675cdaecb36c20d5ab  ./tests/test-upgrade-release.sh
 06aa580019d66a9cc627cbf31b9ccf51cb256fe416be6fa69feaf3fa66907b09  ./CHANGELOG.md
+4c50956719d3e4d74b7aa40a13779487db2339cefb35db4a1d2949e13edbb09b  ./docs/macos-acceptance-evidence-4.22.0.md
