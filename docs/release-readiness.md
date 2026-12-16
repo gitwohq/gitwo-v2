@@ -68,5 +68,10 @@ On-device upgrade, Compose persistence, frozen Bundler, ENV, opt-in
 native database guard, targeted diagnostics and live HTTPS passed.
 See [recorded acceptance evidence](macos-acceptance-evidence-4.22.0.md)
 for the exact tested revisions, scope and limitations.
-A real trusted Rails application acceptance remains a release gate.
+The corrected MAC-010 candidate passed all core runtime checks on a trusted
+existing Rails application (two worktrees, PostgreSQL/Redis isolation, test
+probes, HTTPS and independent shutdown). The application had no committed
+application-owned tests; overall acceptance is PARTIAL (exit 2). The release
+coverage gate remains open until application-owned tests pass on a suitable
+app or the limitation is explicitly accepted. Final-head CI remains required.
 An unpublished CI artifact is not a public release.

@@ -1,6 +1,6 @@
 # Gitwo 4.22.0 acceptance evidence
 
-Status: all nine original fixture findings retested successfully; not a release approval.
+Status: original fixture findings and MAC-010 retested successfully; real-application core runtime PASS, application-owned test coverage PARTIAL; not a release approval.
 
 ## Provenance
 
@@ -93,15 +93,47 @@ not evidence of database isolation failure.
 
 The correction shares one exact MRI version parser between discovery and
 runtime, accepts an optional `ruby-` prefix, rejects aliases and alternate
-engines, and does not rewrite the application file. Retest on the corrected
-candidate and final-head CI remain required. Prior fixture evidence applies
-to the earlier pinned runtime.
+engines, and does not rewrite the application file. MAC-010 passed on the corrected
+candidate in real-application provisioning. Prior fixture evidence applies
+to the earlier pinned runtime. Final-head CI remains required.
+
+## Real-application core runtime acceptance
+
+Operator-provided V4 acceptance transcript, corrected candidate
+`74738b5ccb64fa0311a91e87a076077f07f02cce`, on real macOS.
+The runner verified 81 installed runtime files and passed the version-parser
+regression, detected MRI 3.4.4, and verified runtime normalization without
+rewriting the application file.
+
+| Check | Result |
+| --- | --- |
+| Committed-source clone, discovery, local config, doctor | PASS |
+| Two branch-based worktrees and full schema-only provisioning | PASS |
+| Four distinct development/test databases and two PostgreSQL ports | PASS |
+| Actual database connections; separate development marker writes and reads | PASS |
+| Four separate managed Redis instances with isolated marker data | PASS |
+| Independent Minitest probes | PASS: 1 run, 7 assertions per workspace, zero failures/errors/skips |
+| Application-owned tests | NO_APPLICATION_TESTS: zero committed test/spec files in both worktrees |
+| Two simultaneous Rails-only HTTPS servers | PASS: HTTP 200 for each |
+| Managed Redis status and four responding ports | PASS |
+| Direct URL reporting | PASS |
+| Frontend diagnostic command | PASS; no browser or asset-watcher E2E claim |
+| Independent shutdown, remaining workspace HTTPS and database read | PASS |
+| Shared proxy PID unchanged | PASS |
+| Tracked files, Gemfile.lock, original HEAD, diff hash and Git status | PASS |
+
+All ten runner stages completed. The runner explicitly reported core runtime
+and isolation PASS, overall PARTIAL (exit 2) because application-owned tests
+were absent. The independent probes are not application regression coverage.
+No seeds, jobs, existing application Compose integration, browser HMR or
+production integrations were exercised. No full network/OS sandbox is claimed.
 
 ## Remaining gates
 
-- Trusted existing Rails application acceptance with disposable local data and
-  reviewed integrations; no production credentials, customer data or external
-  job execution. The synthetic fixtures do not satisfy this gate.
+- Complete application-owned test coverage on a trusted existing Rails app
+  with committed tests, disposable local data and reviewed integrations, or
+  obtain explicit sign-off on the documented coverage limitation. Core
+  real-application runtime acceptance has passed; overall result remains PARTIAL.
 - Final CI for the exact post-closeout commit, review, PR, merge and explicit
   publication. Do not equate historical green checks with a changed head.
 

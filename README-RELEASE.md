@@ -1,7 +1,7 @@
 # Gitwo 4.22.0 - Release candidate
 
 **Not published.** Candidate version for the branch-based workspace milestone
-and the nine findings from real macOS acceptance.
+and ten findings from macOS fixture and real-application acceptance.
 
 ## Highlights
 
@@ -59,9 +59,12 @@ Check the artifact's commit and SHA-256 before installing it.
 
 - All nine jobs (including release artifact packaging) must pass on the final candidate commit.
 - See [recorded macOS evidence](docs/macos-acceptance-evidence-4.22.0.md).
-  All nine original fixture findings have been retested on real macOS.
-- Complete a trusted real Rails application acceptance without production data
-  or credentials. Synthetic CI is not evidence of private-app compatibility.
+  All nine original fixture findings and MAC-010 have been retested on real macOS.
+- Core runtime acceptance on a trusted existing Rails application passed.
+  Overall acceptance remains PARTIAL (exit 2): no application-owned tests.
+  Complete this coverage gate on an app with committed tests, or explicitly
+  accept the documented limitation before release. Synthetic CI and independent
+  isolation probes are not application regression coverage.
 - No public tag or release until sign-off. See docs/macos-acceptance.md and
   docs/release-readiness.md.
 

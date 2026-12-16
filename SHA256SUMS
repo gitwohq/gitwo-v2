@@ -5,7 +5,7 @@
 9ff2f1351163a1fd5be2519447a3e407a3ae742250a2a71c72a1464798c91119  ./docs/configuration-scopes.md
 b051f66bf5bcb508c241bf5b24a904b17b4c0640c2f71289d6e4f687fef60709  ./docs/dependencies.md
 54758808673b69ea53e14f75d404c6a3dd2c8c45998132dab43036965b9629e2  ./docs/macos-acceptance.md
-8f7801d79077dffbc082c49b43b48da56ef51f060321b4dc38d219af265b5dbb  ./docs/release-readiness.md
+1b1a7d211d4df9f37aa5dd60039023eea04be72a665cf8670607edebc1890cef  ./docs/release-readiness.md
 28afefe5eb14fc1fbf127486057a345013202d407247caf638d224e447399002  ./docs/release-security-review.md
 3692782244dd7ecab5b0c42b06ac2f1ed5f38504cec39ee88053b46fea29048d  ./docs/team-onboarding.md
 8c9515f5ebe8db7bdbff1b6470abe0856bcce59cf682c030f382ffac0942a2c7  ./docs/workspace-activation.md
@@ -90,7 +90,7 @@ d5316d2eeec13c71dc7fe67c94963469e9fb436403e6164abbba5a9da4c11dad  ./gitwo/test-w
 a09a4d3f2c9330d2b686653fcdf3298586f027c2e772ac7c62bdbfcc24b305e9  ./gitwo/workspace-env.sh
 3acb8a88edfdd4b7fd325a78f7ccbbfe6638e0254e9d1084184115aa999678eb  ./install.sh
 dac14f43b86c08ded7896fec934129b2ac4269f015f5d5a8d624dfd531d4ac04  ./LICENSE
-e02c9884a8406453ceab7ff6b5e2e56eff0a7b498caa1ce27276fc3f8ed0ca56  ./README-RELEASE.md
+d807e2e5e21257a99514241b7528527e08d580e66f01bc6ebaf5dc21719710c2  ./README-RELEASE.md
 428746c8ad71a2361cfd1023d4a10254795059e817b4ef2394560b73844d3385  ./README.md
 f885cb1887ba3fc4e955c1d9de51c5f62805a6b0971aa7c543b245590e6be55d  ./scripts/package-release.sh
 3c7777cf06f16a1acc80f39a8b201e64dc19c66c05ee34985c065fbc1ffe9f37  ./SECURITY.md
@@ -101,6 +101,6 @@ a71a6894b4ebfad904c254de7ecfa51f1f419b230162244f5d2e939df6629fa6  ./tests/test-r
 b8e7f3a0050a725e5437b02ea07f710559a00526a82025d6f7ae80dedf7b6878  ./docs/adr/0001-branch-based-workspace-identity.md
 24405c03371f34a77498ad2563d9fac463957011d78f2c675cdaecb36c20d5ab  ./tests/test-upgrade-release.sh
 0624c92d82a630a037e0e79ee9af01e9d29bc9464c469c5e785c7ba1409eb3f3  ./CHANGELOG.md
-30491464a8af849252068f8a70ae10c54ca4facdcac9f058b6fdaee323f3ae9a  ./docs/macos-acceptance-evidence-4.22.0.md
+02a2c634b28c90c8fe6af70f01c1a2083237e447223870bbdc267c559310efc0  ./docs/macos-acceptance-evidence-4.22.0.md
 f54dda6472fcfce9eca5e26370c288ed7312316ec06d7694a748f029d80f55e4  ./gitwo/ruby-version.rb
 e2d3180c4929f3880b6b3c8352d67fd6eda1cd5427c657f2b9a298998c10a094  ./gitwo/test-ruby-version.rb
