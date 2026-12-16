@@ -17,6 +17,8 @@ target="$(gitwo_resolve_path "$selector")"
 branch="$(git -C "$target" branch --show-current)"
 gitwo_verify_target "$target" "$branch"
 gitwo_validate_workspace_identity "$target" "$branch"
+# The validated target is sufficient for read-only Compose metadata lookup.
+GITWO_PATH="$target"
 gitwo_db_settings
 db="$(gitwo_expected_db_name "$target" development)"
 test_db="$(gitwo_expected_db_name "$target" test)"
@@ -24,7 +26,7 @@ redis='not-allocated'
 if gitwo_runtime_existing_load "$target"; then
   redis="redis://127.0.0.1:${REDIS_DEV_PORT}/0"
 fi
-app_host="$(gitwo_web_name "$target").localhost"
+app_host="$(gitwo_web_authority "$target")"
 # These values are generated, not read from the project's .env or secret storage.
 if [[ "$format" == json ]]; then
   GITWO_PUBLIC_WORKSPACE="$(basename "$target")" \

@@ -152,4 +152,29 @@ gitwo_runtime_environment() {
 }
 
 gitwo_web_name() { printf '%s.%s\n' "$(gitwo_resource_id "$1")" "${GITWO_DOMAIN:-$(basename "$GITWO_SOURCE")}"; }
-gitwo_web_url() { printf 'https://%s.localhost\n' "$(gitwo_web_name "$1")"; }
+gitwo_web_authority() {
+  local host
+  host="$(gitwo_web_name "$1").localhost"
+  if [[ "$GITWO_PROXY_PORT" != 443 ]]; then host="$host:$GITWO_PROXY_PORT"; fi
+  printf '%s\n' "$host"
+}
+gitwo_web_url() { printf 'https://%s\n' "$(gitwo_web_authority "$1")"; }
+gitwo_portless_preflight() {
+  gitwo_need portless
+  portless doctor >&2 || gitwo_die "Portless preflight failed. Check port $GITWO_PROXY_PORT and start a trusted HTTPS proxy explicitly."
+}
+
+# Shared read-only status for both CLI surfaces; never adopt an answering port.
+gitwo_redis_health() {
+  local path="$1" mode="$2" port="$3" service
+  if [[ "$GITWO_SERVICES_BACKEND" == compose ]]; then
+    service="redis-${mode/development/dev}"
+    if ! command -v docker >/dev/null 2>&1; then printf 'unverified (Docker unavailable)\n'
+    elif gitwo_compose_cli "$path" ps --status running --services 2>/dev/null | grep -qx "$service"; then
+      printf 'running (managed Compose service)\n'
+    else printf 'stopped/unverified (Compose service)\n'; fi
+  elif command -v redis-cli >/dev/null 2>&1 && [[ "$(_gitwo_redis_cli "$port" PING 2>/dev/null || true)" == PONG ]]; then
+    if _gitwo_redis_is_owned "$path" "$mode" "$port"; then printf 'running (ownership verified)\n'
+    else printf 'foreign (unsafe)\n'; fi
+  else printf 'stopped/unreachable\n'; fi
+}

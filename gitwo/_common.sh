@@ -58,7 +58,7 @@ gitwo_config_load() {
   [[ -n "$settings" ]] || return 0
   while IFS='=' read -r key value; do
     case "$key" in
-      GITWO_ADAPTER|GITWO_PROJECT_SOURCE|GITWO_BASE_BRANCH|GITWO_DUMPS_DIR|GITWO_DB_PREFIX|GITWO_FEATURE_BASE|GITWO_HOTFIX_BASE|GITWO_DB_HOST|GITWO_DB_PORT|GITWO_DB_USER|GITWO_PROXY|GITWO_DOMAIN|GITWO_GIT_WORKFLOW|GITWO_ISSUE_PROVIDER|GITWO_ISSUE_URL|GITWO_CREDENTIAL_PROFILE|GITWO_FRAMEWORK|GITWO_HAS_SIDEKIQ|GITWO_HAS_REDIS|GITWO_BOOTSTRAP|GITWO_SERVICES_BACKEND|GITWO_WORKTREE_NAMING) ;;
+      GITWO_ADAPTER|GITWO_PROJECT_SOURCE|GITWO_BASE_BRANCH|GITWO_DUMPS_DIR|GITWO_DB_PREFIX|GITWO_FEATURE_BASE|GITWO_HOTFIX_BASE|GITWO_DB_HOST|GITWO_DB_PORT|GITWO_DB_USER|GITWO_PROXY|GITWO_PROXY_PORT|GITWO_DOMAIN|GITWO_GIT_WORKFLOW|GITWO_ISSUE_PROVIDER|GITWO_ISSUE_URL|GITWO_CREDENTIAL_PROFILE|GITWO_FRAMEWORK|GITWO_HAS_SIDEKIQ|GITWO_HAS_REDIS|GITWO_BOOTSTRAP|GITWO_SERVICES_BACKEND|GITWO_WORKTREE_NAMING) ;;
       *) gitwo_die "Invalid config key: $key" ;;
     esac
     if [[ -z "${!key+x}" ]]; then
@@ -70,8 +70,14 @@ gitwo_config_load
 GITWO_WORKTREE_NAMING="${GITWO_WORKTREE_NAMING:-branch}"
 case "$GITWO_WORKTREE_NAMING" in ticket|branch) ;; *) gitwo_die 'Invalid worktrees.naming' ;; esac
 export GITWO_WORKTREE_NAMING
-GITWO_FEATURE_BASE="${GITWO_FEATURE_BASE:-origin/$(git -C "$GITWO_SOURCE" branch --show-current)}"
+# A standalone checkout has no remote ref to fetch.
+_gitwo_default_base="$(git -C "$GITWO_SOURCE" branch --show-current)"
+if git -C "$GITWO_SOURCE" remote get-url origin >/dev/null 2>&1; then
+  _gitwo_default_base="origin/$_gitwo_default_base"
+fi
+GITWO_FEATURE_BASE="${GITWO_FEATURE_BASE:-$_gitwo_default_base}"
 GITWO_HOTFIX_BASE="${GITWO_HOTFIX_BASE:-$GITWO_FEATURE_BASE}"
+unset _gitwo_default_base
 # All configurable resource names are one safe segment. Never resolve a user-supplied
 # project path outside the selected parent or load arbitrary adapter code.
 GITWO_CREDENTIAL_PROFILE="${GITWO_CREDENTIAL_PROFILE:-default}"
@@ -80,6 +86,10 @@ GITWO_ISSUE_PROVIDER="${GITWO_ISSUE_PROVIDER:-none}"
 export GITWO_ISSUE_PROVIDER GITWO_ISSUE_URL GITWO_CREDENTIAL_PROFILE
 GITWO_BOOTSTRAP="${GITWO_BOOTSTRAP:-schema}"
 GITWO_PROXY="${GITWO_PROXY:-none}"
+GITWO_PROXY_PORT="${PORTLESS_PORT:-${GITWO_PROXY_PORT:-443}}"
+[[ "$GITWO_PROXY_PORT" =~ ^[1-9][0-9]{0,4}$ && "$GITWO_PROXY_PORT" -le 65535 ]] || gitwo_die 'Invalid runtime.proxy_port / PORTLESS_PORT'
+export GITWO_PROXY_PORT
+if [[ "$GITWO_PROXY" == portless ]]; then export PORTLESS_PORT="$GITWO_PROXY_PORT"; fi
 GITWO_SERVICES_BACKEND="${GITWO_SERVICES_BACKEND:-native}"
 case "$GITWO_SERVICES_BACKEND" in native|compose) ;; *) gitwo_die "Unsupported services backend: $GITWO_SERVICES_BACKEND" ;; esac
 export GITWO_SERVICES_BACKEND
@@ -92,6 +102,7 @@ GITWO_DUMPS_DIR="${GITWO_DUMPS_DIR:-dumps}"
 # Workspace paths and state remain rooted in the canonical local checkout path.
 case "$GITWO_ADAPTER" in rails-webpack|rails-standard) ;; *) gitwo_die "Unknown project adapter: $GITWO_ADAPTER" ;; esac
 [[ "$GITWO_PROJECT_SOURCE" =~ ^[a-zA-Z][a-zA-Z0-9_-]*$ ]] || gitwo_die 'Unsafe project.source name'
+[[ -n "$GITWO_BASE_BRANCH" ]] || gitwo_die 'Primary checkout is at detached HEAD; switch to its base branch before using Gitwo'
 [[ "$GITWO_BASE_BRANCH" =~ ^[a-zA-Z][a-zA-Z0-9._-]*$ && "$GITWO_BASE_BRANCH" != *..* && "$GITWO_BASE_BRANCH" != *.lock ]] || gitwo_die 'Unsafe project.base_branch'
 [[ "$GITWO_DB_PREFIX" =~ ^[a-z][a-z0-9_]{0,20}$ ]] || gitwo_die 'Unsafe database.prefix'
 [[ "$GITWO_DUMPS_DIR" =~ ^[a-zA-Z][a-zA-Z0-9_-]*$ ]] || gitwo_die 'Unsafe storage.dumps_directory'
@@ -627,13 +638,13 @@ gitwo_rails() {
   shift
   [[ "$env_name" == development || "$env_name" == test ]] || gitwo_die 'Only development/test environment is supported'
   [[ "$env_name" == test ]] && db="$GITWO_DB_TEST"
-  APP_HOST="$(gitwo_app_host)" RAILS_ENV="$env_name" RACK_ENV="$env_name" DATABASE_URL="$(gitwo_db_url "$db")" DB_HOST="$GITWO_DB_HOST" DB_PORT="$GITWO_DB_PORT" DB_USERNAME="$GITWO_DB_USER" GITWO_DB_DEV="$GITWO_DB_DEV" GITWO_DB_TEST="$GITWO_DB_TEST" \
+  BUNDLE_FROZEN="${BUNDLE_FROZEN:-true}" APP_HOST="$(gitwo_app_host)" RAILS_ENV="$env_name" RACK_ENV="$env_name" DATABASE_URL="$(gitwo_db_url "$db")" DB_HOST="$GITWO_DB_HOST" DB_PORT="$GITWO_DB_PORT" DB_USERNAME="$GITWO_DB_USER" GITWO_DB_DEV="$GITWO_DB_DEV" GITWO_DB_TEST="$GITWO_DB_TEST" \
     PGHOST="$GITWO_DB_HOST" PGPORT="$GITWO_DB_PORT" PGUSER="$GITWO_DB_USER" mise exec "ruby@${GITWO_RUBY_VERSION}" -- "$@"
 }
 gitwo_ruby_version() {
   [[ -f "$1/.ruby-version" ]] || gitwo_die "Missing .ruby-version in $1"
-  GITWO_RUBY_VERSION="$(tr -d '[:space:]' < "$1/.ruby-version")"
-  [[ "$GITWO_RUBY_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || gitwo_die "Unexpected Ruby version: $GITWO_RUBY_VERSION"
+  GITWO_RUBY_VERSION="$(ruby "$GITWO_DIR/ruby-version.rb" "$1/.ruby-version")" ||
+    gitwo_die 'Unexpected Ruby version in .ruby-version: expected x.y.z or ruby-x.y.z'
 }
 
 # Workspace service backend is a separate layer from Rails and worktree state.

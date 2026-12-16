@@ -58,6 +58,22 @@ grep -q 'postgres:16' "$root/compose.yml"
 grep -q 'redis:7' "$root/compose.yml"
 ! grep -q 'dangerous-app-service' "$tmp/docker.log"
 ! grep -q "$tmp/app/compose.yaml" "$tmp/docker.log"
+# Read-only env inspection selects the correct Compose identity without a state file.
+before_env="$(cat "$tmp/docker.log")"
+bash "$here/env.sh" develop-1 --json > "$tmp/env-first.json"
+bash "$here/env.sh" develop-2 --json > "$tmp/env-second.json"
+ruby -rjson -ruri -e '
+  ARGV.each_slice(2) do |json, port|
+    env = JSON.parse(File.read(json))
+    %w[DATABASE_URL TEST_DATABASE_URL].each do |key|
+      uri = URI.parse(env.fetch(key))
+      abort "Wrong Compose URL" unless uri.host == "127.0.0.1" && uri.port == File.read(port).to_i
+      abort "Credentials leaked" if uri.userinfo
+    end
+  end
+' "$tmp/env-first.json" "$first" "$tmp/env-second.json" "$second"
+[[ "$(cat "$tmp/docker.log")" == "$before_env" ]]
+! grep -Fq "$(cat "$root/pg.password")" "$tmp/env-first.json"
 # Repeated startup must reuse the same credentials and ports.
 original_env="$(cat "$root/compose.env")"
 original_password="$(cat "$root/pg.password")"

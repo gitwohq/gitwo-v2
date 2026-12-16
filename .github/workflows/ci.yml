@@ -46,6 +46,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
         with:
           ruby-version: '3.3.14'
@@ -58,6 +59,9 @@ jobs:
       - name: Source release archive and extracted installer
         shell: bash
         run: time bash tests/test-release-package.sh
+      - name: Upgrade and rollback from exact 4.21.0 baseline
+        shell: bash
+        run: time bash tests/test-upgrade-release.sh
 
   regression-macos:
     name: 03 - macOS regression and installer
@@ -68,6 +72,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
         with:
           ruby-version: '3.3.14'
@@ -80,6 +85,9 @@ jobs:
       - name: Source release archive and extracted installer
         shell: bash
         run: time bash tests/test-release-package.sh
+      - name: Upgrade and rollback from exact 4.21.0 baseline
+        shell: bash
+        run: time bash tests/test-upgrade-release.sh
 
   rails-linux:
     name: 04 - Linux Rails and PostgreSQL E2E
@@ -135,6 +143,8 @@ jobs:
     needs: [regression-macos, rails-linux]
     runs-on: macos-15
     timeout-minutes: 45
+    env:
+      PORTLESS_PORT: '1355'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -171,7 +181,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          portless proxy start --https
+          portless proxy start --port "$PORTLESS_PORT" --https
           test -s "$HOME/.portless/ca.pem"
           test -f "$HOME/.portless/ca-key.pem"
           portless doctor
@@ -192,7 +202,7 @@ jobs:
         shell: bash
         run: |
           portless doctor || true
-          portless proxy status || true
+          portless list || true
           if test -f "$RUNNER_TEMP/gitwo-postgres.log"; then tail -100 "$RUNNER_TEMP/gitwo-postgres.log"; fi
       - name: Stop temporary services
         if: always()
@@ -309,3 +319,24 @@ jobs:
           GITWO_E2E_RSPEC_RAILS_VERSION: '8.1.0'
           RAILS_ENV: development
         run: time bash tests/e2e/rails-postgres.sh
+
+  release-candidate:
+    name: 08 - Verified unpublished release candidate
+    needs: [rails-macos, rails-compose, rails81-linux]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build source-only archive
+        shell: bash
+        run: |
+          bash scripts/package-release.sh "$RUNNER_TEMP/gitwo-dist"
+          (cd "$RUNNER_TEMP/gitwo-dist" && sha256sum -c *.sha256)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gitwo-release-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/gitwo-dist/
+          if-no-files-found: error
+          retention-days: 14

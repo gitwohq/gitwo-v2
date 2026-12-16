@@ -130,6 +130,19 @@ fixture_psql() {
 # Exercise schema load, seed once, and isolated test DB creation.
 first="$($cli new develop --seed)"
 [[ "$(basename "$first")" == 'develop-1' ]]
+git -C "$first" diff --exit-code -- Gemfile.lock
+GITWO_PROXY=none "$cli" redis status develop-1 > "$work/direct-redis-status.log"
+grep -Eq '^Web URL:   http://127\.0\.0\.1:[0-9]+$' "$work/direct-redis-status.log"
+# An opted-in, inactive linked checkout must fail before using a shared DB.
+if (cd "$first"; env -u DATABASE_URL -u GITWO_DB_DEV -u GITWO_DB_TEST BUNDLE_FROZEN=true bundle exec rails runner 'puts Rails.env') > "$work/inactive-guard.log" 2>&1; then
+  echo 'Unactivated native Rails unexpectedly started' >&2; exit 1
+fi
+grep -Fq 'Gitwo workspace environment missing' "$work/inactive-guard.log"
+if [[ "$GITWO_PROXY" == portless && "${PORTLESS_PORT:-443}" != 443 ]]; then
+  expected_proxy_port="$PORTLESS_PORT"
+  url="$("$cli" open develop-1 --print)"
+  [[ "$url" == *":$expected_proxy_port" ]]
+fi
 # Gitwo generated an untracked .envrc only after verifying both native DBs.
 [[ -f "$first/.envrc" ]]
 git -C "$first" check-ignore -q .envrc
@@ -476,6 +489,7 @@ named="$("$cli" new feature "Improve search" 2>"$work/named-setup.log")" || {
   exit 1
 }
 [[ "$(basename "$named")" == improve-search-1 ]]
+git -C "$named" diff --exit-code -- Gemfile.lock
 for file in .env .env.development.local .env.test.local .envrc; do
   cmp "$app/$file" "$named/$file"
 done
@@ -506,7 +520,7 @@ cp "$named/config/database.yml" "$work/named-database-original.yml"
 ruby - "$named/config/database.yml" <<'RUBY'
 path = ARGV.fetch(0)
 original = File.read(path)
-updated = original.sub(/(?<=^  database: )<%= ENV.fetch\("GITWO_DB_DEV", "[^"]+"\) %>/, 'gitwo_fixture_development')
+updated = original.sub(/(?<=^  database: )<%= ENV.fetch\("GITWO_DB_DEV"\)[^\n]+?%>/, 'gitwo_fixture_development')
 abort 'Expected native Rails database integration' if updated == original
 File.write(path, updated)
 RUBY

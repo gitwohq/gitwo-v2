@@ -13,7 +13,13 @@ module GitwoRailsConfig
 
   IDENTIFIER = /\A[A-Za-z_][A-Za-z0-9_-]*\z/
 
-  def prepare(contents)
+  def database_value(variable, fallback, guard:)
+    return %(<%= ENV.fetch("#{variable}", "#{fallback}") %>) unless guard
+
+    %(<%= ENV.fetch("#{variable}") { raise "Gitwo workspace environment missing; activate direnv or use gitwo run" if %w[development test].include?(Rails.env.to_s) && File.file?(File.join(Rails.root, ".git")); "#{fallback}" } %>)
+  end
+
+  def prepare(contents, guard: true)
     raise GitwoRailsConfigError, 'database.yml must be valid UTF-8' unless contents.valid_encoding?
     raise GitwoRailsConfigError, 'CRLF is not supported; normalize file manually' if contents.include?("\r")
     raise GitwoRailsConfigError, 'database.yml cannot contain tabs' if contents.include?("\t")
@@ -39,14 +45,19 @@ module GitwoRailsConfig
       value = match[2].strip
       variable = environment == 'development' ? 'GITWO_DB_DEV' : 'GITWO_DB_TEST'
       integrated = value.match(/\A<%= ENV\.fetch\("#{variable}", "([A-Za-z_][A-Za-z0-9_-]*)"\) %>\z/)
-      if integrated
-        next
+      guarded_fallback = value[/"([A-Za-z_][A-Za-z0-9_-]*)" \} %>\z/, 1]
+      fallback = nil
+      if guarded_fallback && value == database_value(variable, guarded_fallback, guard: true)
+        fallback = guarded_fallback
+      elsif integrated
+        fallback = integrated[1]
       end
-      fallback = value.delete_prefix('"').delete_suffix('"') if value.match?(/\A"[A-Za-z_][A-Za-z0-9_-]*"\z/)
+      fallback ||= value.delete_prefix('"').delete_suffix('"') if value.match?(/\A"[A-Za-z_][A-Za-z0-9_-]*"\z/)
       fallback ||= value.delete_prefix("'").delete_suffix("'") if value.match?(/\A'[A-Za-z_][A-Za-z0-9_-]*'\z/)
       fallback ||= value if IDENTIFIER.match?(value)
       raise GitwoRailsConfigError, "Unsupported #{environment} database value; do not rewrite ERB or custom Rails config automatically" unless fallback
-      replacement = %(#{match[1]}<%= ENV.fetch("#{variable}", "#{fallback}") %>#{match[3]})
+      replacement = %(#{match[1]}#{database_value(variable, fallback, guard: guard)}#{match[3]})
+      next if replacement == lines[index]
       changes << [environment, lines[index], replacement]
       lines[index] = replacement
     end
@@ -75,7 +86,7 @@ module GitwoRailsConfig
     end
     raise GitwoRailsConfigError, 'Development and test databases must differ' if development == test
 
-    updated, = prepare(contents)
+    updated, = prepare(contents, guard: false)
     { 'GITWO_DB_DEV' => development, 'GITWO_DB_TEST' => test }.each do |variable, name|
       pattern = /^  database: <%= ENV\.fetch\("#{variable}", "[A-Za-z_][A-Za-z0-9_-]*"\) %>/
       matches = updated.scan(pattern)

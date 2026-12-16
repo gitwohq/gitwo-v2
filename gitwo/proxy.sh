@@ -47,7 +47,7 @@ case "$action" in
     if [[ -z "$actual" ]]; then
       echo "No route for $hostname"
     elif [[ "$actual" == "$port:alias" && -n "$record" ]]; then
-      echo "https://$hostname -> 127.0.0.1:$port (Gitwo-owned)"
+      echo "$(gitwo_web_url "$target") -> 127.0.0.1:$port (Gitwo-owned)"
     else
       gitwo_die "Portless route not owned by Gitwo: $hostname ($actual)"
     fi
@@ -56,7 +56,7 @@ case "$action" in
     gitwo_need node
     major="$(node -p 'Number(process.versions.node.split(".")[0])')"
     [[ "$major" =~ ^[0-9]+$ && "$major" -ge 24 ]] || gitwo_die 'Portless requires Node.js >= 24'
-    portless proxy start --https
+    portless proxy start --port "$GITWO_PROXY_PORT" --https
     actual="$(route)" || gitwo_die 'Cannot inspect Portless routes'
     if [[ -n "$actual" ]]; then
       [[ "$actual" == "$port:alias" && -n "$record" ]] || gitwo_die "Refusing to replace existing Portless route: $hostname"
@@ -65,7 +65,7 @@ case "$action" in
       [[ "$(route)" == "$port:alias" ]] || gitwo_die 'Portless alias does not point to expected port'
       (umask 077; set -C; printf '%s %s\n' "$name" "$port" > "$marker") || gitwo_die 'Portless marker already exists'
     fi
-    gitwo_ok "HTTPS route ready: https://$hostname (start native bin/rails server)"
+    gitwo_ok "HTTPS route ready: $(gitwo_web_url "$target") (start native bin/rails server)"
     ;;
   unregister)
     [[ -n "$record" ]] || gitwo_die 'No Gitwo ownership marker; refusing alias removal'

@@ -44,6 +44,7 @@ SCHEMA = {
   },
   'runtime' => {
     'proxy' => 'GITWO_PROXY',
+    'proxy_port' => 'GITWO_PROXY_PORT',
     'domain' => 'GITWO_DOMAIN'
   }
 }.freeze
@@ -119,6 +120,8 @@ def validate_value(key, value)
     valid = value.is_a?(String) && value.match?(%r{\A[A-Za-z_][A-Za-z0-9_]*\z})
   when 'GITWO_SERVICES_BACKEND'
     valid = %w[native compose].include?(value)
+  when 'GITWO_PROXY_PORT'
+    valid = value.to_s.match?(/\A[1-9][0-9]{0,4}\z/) && value.to_i.between?(1, 65_535)
   when 'GITWO_PROXY'
     valid = %w[portless none].include?(value)
   when 'GITWO_DOMAIN'

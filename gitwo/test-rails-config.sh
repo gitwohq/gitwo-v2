@@ -29,10 +29,44 @@ grep -q 'GITWO_DB_TEST' "$work/plan"
 ruby "$here/rails-config.rb" apply "$work/database.yml" "$work/backups" >/dev/null
 test "$(find "$work/backups" -type f | wc -l | tr -d ' ')" == 1
 cmp "$work/original" "$work"/backups/*.yml
-grep -Fq 'database: <%= ENV.fetch("GITWO_DB_DEV", "my_app_development") %>' "$work/database.yml"
-grep -Fq 'database: <%= ENV.fetch("GITWO_DB_TEST", "my_app_test") %>' "$work/database.yml"
+grep -Fq 'ENV.fetch("GITWO_DB_DEV") { raise "Gitwo workspace environment missing' "$work/database.yml"
+grep -Fq 'ENV.fetch("GITWO_DB_TEST") { raise "Gitwo workspace environment missing' "$work/database.yml"
 grep -q 'my_app_production' "$work/database.yml"
 ruby "$here/rails-config.rb" plan "$work/database.yml" | grep -q 'already uses'
+# Exercise the opt-in guard in primary and linked checkouts without Rails.
+ruby -rerb -rpathname - "$work/database.yml" "$work" <<'RUBY'
+path, root = ARGV
+module Rails
+  def self.root
+    Pathname.new(ENV.fetch("FIXTURE_ROOT"))
+  end
+  def self.env
+    ENV.fetch("FIXTURE_RAILS_ENV", "development")
+  end
+end
+ENV["FIXTURE_ROOT"] = root
+ENV.delete("GITWO_DB_DEV")
+ENV.delete("GITWO_DB_TEST")
+render = -> { ERB.new(File.read(path)).result }
+abort "Primary fallback missing" unless render.call.include?("database: my_app_development")
+File.write(File.join(root, ".git"), "gitdir: /example/.git/worktrees/feature\n")
+begin
+  render.call
+  abort "Unactivated linked checkout accepted"
+rescue RuntimeError => error
+  abort error.message unless error.message.include?("Gitwo workspace environment missing")
+end
+ENV["FIXTURE_RAILS_ENV"] = "production"
+abort "Production config parsing was blocked" unless render.call.include?("database: my_app_production")
+ENV["FIXTURE_RAILS_ENV"] = "test"
+ENV["GITWO_DB_DEV"] = "isolated_dev"
+ENV["GITWO_DB_TEST"] = "isolated_test"
+abort "Activated workspace rejected" unless render.call.include?("database: isolated_test")
+RUBY
+# Upgrade the old integration without losing its original fallbacks.
+sed 's/database: my_app_development/database: <%= ENV.fetch("GITWO_DB_DEV", "my_app_development") %>/; s/database: my_app_test/database: <%= ENV.fetch("GITWO_DB_TEST", "my_app_test") %>/' "$work/original" > "$work/legacy.yml"
+ruby "$here/rails-config.rb" apply "$work/legacy.yml" "$work/backups" >/dev/null
+cmp "$work/database.yml" "$work/legacy.yml"
 # Existing ERB, URL configurations, nested DBs, and symlinks must not be rewritten.
 for input in 'url: postgresql://localhost/shared' 'database: <%= ENV.fetch("DB_NAME") %>' 'primary:'; do
   cp "$work/original" "$work/reject.yml"

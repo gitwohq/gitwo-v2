@@ -62,6 +62,7 @@ GITWO_DB_HOST="${GITWO_DB_HOST:-localhost}" \
 GITWO_DB_PORT="${GITWO_DB_PORT:-5432}" \
 GITWO_DB_USER="${GITWO_DB_USER:-${USER:-postgres}}" \
 GITWO_PROXY="${GITWO_PROXY:-none}" \
+GITWO_PROXY_PORT="$GITWO_PROXY_PORT" \
 GITWO_DOMAIN="${GITWO_DOMAIN:-$(basename "$GITWO_SOURCE")}" \
 GITWO_GIT_WORKFLOW="${GITWO_GIT_WORKFLOW:-github-flow}" \
 GITWO_ISSUE_PROVIDER="${GITWO_ISSUE_PROVIDER:-none}" \
@@ -73,7 +74,7 @@ GITWO_HAS_REDIS="${GITWO_HAS_REDIS:-false}" \
 GITWO_BOOTSTRAP="${GITWO_BOOTSTRAP:-schema}" \
 ruby -e '
   require "json"
-  names = %w[GITWO_ADAPTER GITWO_PROJECT_SOURCE GITWO_BASE_BRANCH GITWO_DUMPS_DIR GITWO_DB_PREFIX GITWO_FEATURE_BASE GITWO_HOTFIX_BASE GITWO_DB_HOST GITWO_DB_PORT GITWO_DB_USER GITWO_PROXY GITWO_DOMAIN GITWO_GIT_WORKFLOW GITWO_ISSUE_PROVIDER GITWO_ISSUE_URL GITWO_CREDENTIAL_PROFILE GITWO_FRAMEWORK GITWO_HAS_SIDEKIQ GITWO_HAS_REDIS GITWO_BOOTSTRAP]
+  names = %w[GITWO_ADAPTER GITWO_PROJECT_SOURCE GITWO_BASE_BRANCH GITWO_DUMPS_DIR GITWO_DB_PREFIX GITWO_FEATURE_BASE GITWO_HOTFIX_BASE GITWO_DB_HOST GITWO_DB_PORT GITWO_DB_USER GITWO_PROXY GITWO_PROXY_PORT GITWO_DOMAIN GITWO_GIT_WORKFLOW GITWO_ISSUE_PROVIDER GITWO_ISSUE_URL GITWO_CREDENTIAL_PROFILE GITWO_FRAMEWORK GITWO_HAS_SIDEKIQ GITWO_HAS_REDIS GITWO_BOOTSTRAP]
   values = names.to_h { |key| [key, ENV.fetch(key)] }
   values.each do |key, value|
     case key
@@ -86,6 +87,7 @@ ruby -e '
     when "GITWO_DB_HOST" then valid = %w[localhost 127.0.0.1].include?(value)
     when "GITWO_DB_PORT" then valid = value.match?(%r{\A[0-9]+\z}) && value.to_i.between?(1024, 65_535)
     when "GITWO_DB_USER" then valid = value.match?(%r{\A[A-Za-z_][A-Za-z0-9_]*\z})
+    when "GITWO_PROXY_PORT" then valid = value.match?(/\A[1-9][0-9]{0,4}\z/) && value.to_i.between?(1, 65_535)
     when "GITWO_PROXY" then valid = %w[portless none].include?(value)
     when "GITWO_GIT_WORKFLOW" then valid = %w[gitflow github-flow trunk-based gitlab-flow custom].include?(value)
     when "GITWO_CREDENTIAL_PROFILE" then valid = value.match?(%r{\A[a-z][a-z0-9_-]{0,31}\z})

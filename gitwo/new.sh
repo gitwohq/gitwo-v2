@@ -315,7 +315,7 @@ if [[ "$resume" == no ]]; then
   if [[ "$base_kind" == local ]]; then
     gitwo_log "Local feature base: $base (no remote fetch required)"
   else
-    gitwo_ui_run 'Fetch origin (keep local develop unchanged)' git -C "$GITWO_SOURCE" fetch --prune origin
+    gitwo_ui_run 'Fetch origin (keep local base unchanged)' git -C "$GITWO_SOURCE" fetch --prune origin
     git -C "$GITWO_SOURCE" show-ref --verify --quiet "refs/remotes/$base" || gitwo_die "Missing remote ref $base"
     if git -C "$GITWO_SOURCE" show-ref --verify --quiet "refs/remotes/origin/$branch"; then
       gitwo_die "Remote branch already exists: origin/$branch. Refusing duplicate"
@@ -369,6 +369,10 @@ fi
 if [[ "$setup" == yes ]]; then
   gitwo_ui_done "Ready (development/test databases verified): $target"
 else
-  gitwo_ui_created "Created (not provisioned): $target"
+  if [[ "$resume" == yes ]]; then
+    gitwo_ui_resumed "Resumed (setup skipped): $target"
+  else
+    gitwo_ui_created "Created (not provisioned): $target"
+  fi
 fi
 printf '%s\n' "$target"

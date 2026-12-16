@@ -1,48 +1,73 @@
-# Gitwo 4.21.0 - Multi-project foundation and issue providers
+# Gitwo 4.22.0 - Release candidate
 
-This package is a NEW, standalone installation under ~/.local/bin and ~/.local/share/gitwo.
-It does NOT overwrite older per-project installations or migrate their .state / PostgreSQL databases.
+**Not published.** Candidate version for the branch-based workspace milestone
+and ten findings from macOS fixture and real-application acceptance.
 
-Highlights:
-- `gitwo init` now defaults to private local configuration outside the checkout. Use `gitwo init --scope=team` to deliberately write `gitwo.yml` to the primary repository.
-- `gitwo new feature NAME` creates an isolated Rails workspace without an issue tracker or Git remote, with full Rails setup by default.
-- `gitwo new` also supports `issues.provider: jira | linear | github | none`.
-- GitHub Issues lookup via authenticated `gh api`. Linear via read-only GraphQL issue query.
-- Per-project worktree directories: `<repo-parent>/.gitwo-workspaces/<repo-name>/`.
-- Per-project persistent state: `~/.local/state/gitwo/projects/<sha256(primary checkout realpath)[0..15]>`.
-- Private credentials under `~/.config/gitwo` (0600) or process ENV. No secrets in gitwo.yml.
-- `gitwo detect` works read-only. `gitwo doctor` checks new installation.
+## Highlights
 
-Safety:
-- Worktrees and databases are not migrated automatically from old installations.
-- `gitwo init --yes` uses schema-only bootstrap until user explicitly elects seeds.
-- `gitwo new ... --no-setup` is useful to validate provider naming and isolation without databases.
-- Standard Rails adapter currently supports PostgreSQL + Ruby/Rails. Other frameworks not supported.
+- Branch names are the default worktree paths. For example, first use
+  `feature/ENG-123-fix-search`, then `feature/ENG-123-fix-search-2`.
+- Stable resource identities keep databases, ports, logs and Compose services
+  independent of human-readable workspace names. Existing worktrees are not
+  moved or renamed. Use `worktrees.naming: ticket` for legacy flat paths.
+- Zero-config ticket and develop workspaces support a checkout without origin.
+- Detached HEAD and resume diagnostics are explicit.
+- Gitwo-managed Rails provisioning uses frozen Bundler settings.
+- Exact MRI versions in `.ruby-version` accept both `3.4.4` and `ruby-3.4.4`.
+- Opt-in native database integration rejects inactive linked worktrees in
+  development/test. Primary checkout fallbacks and production parsing remain.
+  Existing opt-in configurations need explicit reintegration to gain this guard.
+- Shared Redis ownership diagnostics distinguish verified native processes from
+  foreign ones. Direct URLs use the assigned local port.
+- Portless HTTPS uses `runtime.proxy_port` (default 443), with
+  `PORTLESS_PORT` override. Start the selected trusted proxy explicitly.
+- Compose `gitwo env --json` selects the correct workspace and does not
+  print PostgreSQL passwords or start services.
 
-Known limitations:
-- Real external provider API calls need connected accounts/credentials and have not been exercised against a private project.
-- Hosted CI has passed Rails/PostgreSQL/Redis on Ubuntu and Rails/Portless HTTPS on macOS using synthetic fixtures.
-- Existing legacy project-specific setup must stay on its previous local Gitwo version until migrated and verified.
-- Source checkout must remain on its configured branch. No automatic mutation of that branch.
+## Build and verification
 
-Release hardening (2026-11-21): MIT license, strict data parsing for state and ports, verified TLS health checks, and macOS Portless HTTPS E2E workflow. See docs/release-security-review.md.
+From a clean committed checkout of the candidate:
 
-Release CI hardening: consolidated SHA-pinned workflow, fail-fast dependency policy,
-Rails fixture updated to 7.2.4, no duplicate PR branch runs, and dependency inventory.
+```sh
+bash scripts/package-release.sh "$PWD/dist"
+(cd dist && shasum -a 256 -c gitwo-4.22.0.tar.gz.sha256)
+bash tests/test-release-package.sh
+bash tests/test-upgrade-release.sh
+```
 
+The upgrade test requires the exact 4.21.0 baseline commit to be present locally.
+The source-only archive has no bundled credentials, application data or databases.
+CI verifies the archive and uploads an unpublished candidate artifact.
+Check the artifact's commit and SHA-256 before installing it.
 
-Release-readiness changes (2026-11-22):
-- Extended real Rails E2E coverage to pinned Rails 8.1.4.1 and rspec-rails 8.1.0 on native and isolated Compose backends.
-- Added concurrent allocation regression with five workspaces and safer Compose removal preflight.
-- Hardened runtime port metadata validation, and improved doctor checks for Docker, direnv and Portless.
-- Added a source archive builder plus Linux/macOS installation-from-archive tests.
-- Pre-release distribution instructions: `bash scripts/package-release.sh "$PWD/dist"` and `bash tests/test-release-package.sh`.
-- The generated `gitwo-4.21.0.tar.gz` and `.sha256` are **local release candidates**, not published GitHub Releases.
-- Before a public release, complete the [macOS acceptance checklist](docs/macos-acceptance.md) on a real trusted Rails project.
+## Upgrade and rollback
 
+1. Record the existing CLI version, install prefix, workspace list and local config.
+   Stop only the Gitwo-owned active launchers before replacing their scripts.
+2. Verify the archive checksum, extract into a fresh directory, and run
+   `bash install.sh /absolute/install/prefix` (default: ~/.local).
+3. The installer preserves the old launcher and shared scripts in a pair of
+   timestamped `gitwo.backup-*` paths. It does not migrate project state.
+4. For rollback, stop owned launchers, move the candidate launcher and shared
+   scripts aside, then restore both backups with the same timestamp suffix.
+   Do not delete worktrees, databases, Compose volumes or configuration.
+5. The opt-in Rails database integration is application code. Review it and
+   revert its own commit separately if needed; restoring the CLI does not revert
+   a project's tracked configuration. Do not blindly overwrite local changes.
 
-Team onboarding milestone (2026-11-22): `gitwo onboard --scope=team` validates committed
-`gitwo.yml`, checks developer dependencies without editing the repository,
-and offers an explicitly confirmed `--setup` for schema-only workspaces.
-`gitwo onboard --scope=team --check --json` is safe for CI. Clone folder names may differ
-from the shared `project.source` label. See docs/team-onboarding.md.
+## Release gate
+
+- All nine jobs (including release artifact packaging) must pass on the final candidate commit.
+- See [recorded macOS evidence](docs/macos-acceptance-evidence-4.22.0.md).
+  All nine original fixture findings and MAC-010 have been retested on real macOS.
+- Core runtime acceptance on a trusted existing Rails application passed.
+  Overall acceptance remains PARTIAL (exit 2): no application-owned tests.
+  Complete this coverage gate on an app with committed tests, or explicitly
+  accept the documented limitation before release. Synthetic CI and independent
+  isolation probes are not application regression coverage.
+- No public tag or release until sign-off. See docs/macos-acceptance.md and
+  docs/release-readiness.md.
+
+The earlier 4.21.0 multi-project foundation, provider support, team onboarding,
+local configuration scopes, process supervision and managed service contracts
+remain supported. See the README and dedicated documentation for details.

@@ -28,6 +28,14 @@ GITWO_PROJECT_ROOT="$tmp/project" GITWO_STATE="$tmp/state" GITWO_DB_PREFIX=fixtu
   printf "REDIS_DEV_PORT=16380\nREDIS_TEST_PORT=19380\nWEB_PORT=12000\n" > "$ports"
   gitwo_runtime_existing_load "$workspace"
   [[ "$REDIS_DEV_PORT" == 16380 && "$WEB_PORT" == 12000 ]]
+  # A responding but foreign Redis must never be reported as owned.
+  redis-cli() { :; }
+  _gitwo_redis_cli() { printf "PONG\n"; }
+  _gitwo_redis_is_owned() { return 1; }
+  [[ "$(gitwo_redis_health "$workspace" development 16380)" == "foreign (unsafe)" ]]
+  _gitwo_redis_is_owned() { return 0; }
+  [[ "$(gitwo_redis_health "$workspace" development 16380)" == "running (ownership verified)" ]]
+  unset -f redis-cli
   printf '\''REDIS_DEV_PORT=16380\nREDIS_TEST_PORT=19380\nWEB_PORT=$(touch %s)\n'\'' "$malicious" > "$ports"
   if (gitwo_runtime_existing_load "$workspace") >/dev/null 2>&1; then
     echo "Untrusted port metadata accepted" >&2
