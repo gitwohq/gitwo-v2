@@ -13,6 +13,7 @@
 - Gitwo-managed frozen Bundler behavior during setup and Rails verification.
 - Redis ownership reporting and direct-mode URLs.
 - Read-only Compose environment lookup with no credential output.
+- Normalize both exact MRI .ruby-version formats (3.4.4 and ruby-3.4.4) consistently in discovery and runtime.
 
 ### Compatibility
 - Existing worktrees and state are retained; legacy flat naming remains selectable.

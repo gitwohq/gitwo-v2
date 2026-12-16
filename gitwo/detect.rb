@@ -4,6 +4,7 @@ require 'json'
 require 'pathname'
 require 'open3'
 require_relative 'frontend-detection'
+require_relative 'ruby-version'
 
 module GitwoDetection
   module_function
@@ -170,8 +171,7 @@ module GitwoDetection
     end
 
     seed_file = File.file?(File.join(repo, 'db/seeds.rb'))
-    ruby_version = text(File.join(repo, '.ruby-version')).strip
-    ruby_version = nil unless ruby_version.match?(/\A\d+\.\d+\.\d+\z/)
+    ruby_version = GitwoRubyVersion.normalize(text(File.join(repo, '.ruby-version')))
     git_provider = if remote.include?('github.com') then 'github'
                    elsif remote.include?('gitlab') then 'gitlab'
                    else 'unknown' end

@@ -13,6 +13,7 @@ and the nine findings from real macOS acceptance.
 - Zero-config ticket and develop workspaces support a checkout without origin.
 - Detached HEAD and resume diagnostics are explicit.
 - Gitwo-managed Rails provisioning uses frozen Bundler settings.
+- Exact MRI versions in `.ruby-version` accept both `3.4.4` and `ruby-3.4.4`.
 - Opt-in native database integration rejects inactive linked worktrees in
   development/test. Primary checkout fallbacks and production parsing remain.
   Existing opt-in configurations need explicit reintegration to gain this guard.

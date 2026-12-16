@@ -643,8 +643,8 @@ gitwo_rails() {
 }
 gitwo_ruby_version() {
   [[ -f "$1/.ruby-version" ]] || gitwo_die "Missing .ruby-version in $1"
-  GITWO_RUBY_VERSION="$(tr -d '[:space:]' < "$1/.ruby-version")"
-  [[ "$GITWO_RUBY_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || gitwo_die "Unexpected Ruby version: $GITWO_RUBY_VERSION"
+  GITWO_RUBY_VERSION="$(ruby "$GITWO_DIR/ruby-version.rb" "$1/.ruby-version")" ||
+    gitwo_die 'Unexpected Ruby version in .ruby-version: expected x.y.z or ruby-x.y.z'
 }
 
 # Workspace service backend is a separate layer from Rails and worktree state.

@@ -82,6 +82,21 @@ injection test. Direct URL reporting was verified, not a new direct-mode
 HTTP probe. The status transcript reports one Git change in the existing
 fixture; the diff was not supplied, so no claim of a clean checkout is made.
 
+## Real-application follow-up (MAC-010)
+
+Real Rails application acceptance reached both branch-based worktrees, but
+provisioning stopped before Rails boot: the committed `.ruby-version` was
+`ruby-3.4.4`, which the candidate incorrectly rejected. The original checkout
+snapshot remained unchanged. The earlier missing committed schema snapshot
+had been resolved by the operator. This is a runtime compatibility defect,
+not evidence of database isolation failure.
+
+The correction shares one exact MRI version parser between discovery and
+runtime, accepts an optional `ruby-` prefix, rejects aliases and alternate
+engines, and does not rewrite the application file. Retest on the corrected
+candidate and final-head CI remain required. Prior fixture evidence applies
+to the earlier pinned runtime.
+
 ## Remaining gates
 
 - Trusted existing Rails application acceptance with disposable local data and

@@ -23,6 +23,18 @@ chmod +x "$tmp/bin/gitwo"
 export PATH="$tmp/bin:$PATH"
 cd "$tmp/project"
 
+# Real projects can pin MRI with the conventional ruby- prefix.
+printf 'ruby-3.4.4\n' > "$tmp/project/.ruby-version"
+git add .ruby-version
+git commit -qm 'Pin prefixed MRI version'
+gitwo detect --json | ruby -rjson -e 'abort "Discovery mismatch" unless JSON.parse(STDIN.read).dig("detected", "ruby_version", "value") == "3.4.4"'
+(
+  source "$here/_common.sh"
+  gitwo_ruby_version "$tmp/project"
+  [[ "$GITWO_RUBY_VERSION" == 3.4.4 ]]
+)
+[[ "$(cat "$tmp/project/.ruby-version")" == ruby-3.4.4 ]]
+
 # Zero-configuration creation is possible before running gitwo init at all.
 [[ -z "$(git remote)" ]]
 zero="$(unset GITWO_WORKTREE_NAMING; gitwo new feature 'Zero config' --no-setup)"
