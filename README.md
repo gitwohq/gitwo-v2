@@ -69,6 +69,9 @@ and [release notes](README-RELEASE.md). License: [MIT](LICENSE).
 
 ## Service backends
 
+See the [competitive landscape](docs/competitive-landscape.md) for how other tools
+handle worktree isolation, shared services and cross-platform dependencies.
+
 Use `gitwo detect --json` to inspect application Compose file presence. `gitwo init`
 lets you choose `services.backend: native` (default) or `compose`. Native runs
 local PostgreSQL/Redis processes. Compose creates a **separate Gitwo-owned**
